@@ -9,6 +9,7 @@ import {
 import { NAV_ITEMS, premiereRouteAutorisee } from "../constants/navigation";
 import AucunAcces from "./pages/Auth/AucunAcces";
 import { isAdministrateur } from "../utils/privileges";
+import { cheminAutorise, estSessionEtape, routeParDefautEtape } from "../constants/sessionEtape";
 
 
 
@@ -87,7 +88,7 @@ export function ProtectedLayout() {
 
     return (
       <Navigate
-        to="/auth"
+        to="/etapes"
         replace
         state={{
           from:
@@ -118,7 +119,7 @@ export function ProtectedLayout() {
 
     return (
       <Navigate
-        to="/auth"
+        to="/etapes"
         replace
       />
     );
@@ -137,7 +138,7 @@ export function ProtectedLayout() {
 
     return (
       <Navigate
-        to="/auth"
+        to="/etapes"
         replace
       />
     );
@@ -145,6 +146,19 @@ export function ProtectedLayout() {
 
 
   
+
+  // Session badge sur une étape : seule la liste « etapes » du serveur décide, pas les privilèges LIG
+  if (estSessionEtape(auth)) {
+    if (cheminAutorise(auth, location.pathname)) {
+      return <Outlet />;
+    }
+    return (
+      <Navigate
+        to={routeParDefautEtape(auth) || "/etapes"}
+        replace
+      />
+    );
+  }
 
   const privileges =
     Array.isArray(auth.privileges)

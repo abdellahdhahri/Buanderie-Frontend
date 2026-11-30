@@ -128,7 +128,8 @@ export const scannerLit = async (collecteId, litId) => {
 
 // ─── 5a. Traiter un lit avec un contenant (bac blanc ou bac infecté) ────────
 // ⚠️ Le backend utilise un seul endpoint /lit avec codeContenant
-export const traiterLitAvecContenant = async (collecteId, litId, codeContenant) => {
+// lingeIds : linges cochés (vide ou absent = tous les linges restants du lit)
+export const traiterLitAvecContenant = async (collecteId, litId, codeContenant, lingeIds) => {
   if (!collecteId) throw new Error("Collecte obligatoire");
   if (!litId) throw new Error("Lit obligatoire");
   if (!codeContenant) throw new Error("Code contenant obligatoire");
@@ -138,6 +139,24 @@ export const traiterLitAvecContenant = async (collecteId, litId, codeContenant) 
     {
       method: "POST",
       headers: getHeaders(),
+      ...(lingeIds?.length ? { body: JSON.stringify(lingeIds) } : {}),
+    }
+  );
+  return handleResponse(response);
+};
+
+// ─── 5a bis. Linges de la chambre (posés sans lit) avec un contenant ────────
+// lingeIds : linges cochés (vide ou absent = tous les linges de chambre restants)
+export const traiterLingesChambre = async (collecteId, codeContenant, lingeIds) => {
+  if (!collecteId) throw new Error("Collecte obligatoire");
+  if (!codeContenant) throw new Error("Code contenant obligatoire");
+
+  const response = await fetch(
+    `${API_URL}/api/collecte/chambre/${collecteId}/linges-chambre?codeContenant=${encodeURIComponent(codeContenant)}`,
+    {
+      method: "POST",
+      headers: getHeaders(),
+      ...(lingeIds?.length ? { body: JSON.stringify(lingeIds) } : {}),
     }
   );
   return handleResponse(response);

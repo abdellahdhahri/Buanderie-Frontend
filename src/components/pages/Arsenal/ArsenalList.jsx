@@ -211,7 +211,7 @@ export default function ArsenalList() {
 
   const TABLE_COLUMNS = {
     code: { label: t("arsenal.code"), sortable: true, render: (a) => <Code>{codeArsenal(a)}</Code> },
-    nom: { label: t("arsenal.name"), sortable: true, render: (a) => <><strong>{a.nom}</strong><BadgeImporte item={a} /><BadgeInactif item={a} /></> },
+    nom: { label: t("arsenal.name"), sortable: true, render: (a) => <><strong>{a.nom}</strong><BadgeInactif item={a} /></> },
     service: { label: t("arsenal.service"), sortable: true, render: (a) => <Badge variant={a.serviceId ? "info" : "secondary"}>{serviceNom(a.serviceId)}</Badge> },
     source: { label: t("machines.source", "Source"), sortable: true, render: (a) => searchValue(a, "source") || "—" },
   };

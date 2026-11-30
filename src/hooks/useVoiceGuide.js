@@ -1,12 +1,22 @@
 import { useCallback, useEffect, useRef, useState } from "react";
 import { MESSAGES } from "../constants/voiceMessages";
-import { getSetting } from "../utils/appSettings";
+import { getSetting, setSetting, useSetting } from "../utils/appSettings";
 import {
   hasSpeech, loadVoices, prepareText, splitSentences, makeUtterance, playChime, isForeignForArabic,
 } from "../utils/voiceEngine";
 
 // Sons qui interrompent la phrase en cours (l'agent doit réagir tout de suite)
 const URGENT = new Set(["erreur", "infecte"]);
+
+/**
+ * Langue de la voix partagée par tous les écrans : un changement (bouton FR/AR,
+ * Paramètres ou langue de l'interface) s'applique immédiatement partout.
+ */
+export function useVoiceLang() {
+  const lang = useSetting("voice.lang");
+  const setLang = useCallback((l) => setSetting("voice.lang", l), []);
+  return [lang === "ar" ? "ar" : "fr", setLang];
+}
 
 export function useVoiceGuide(lang = "fr") {
   // Activation par défaut réglée dans Paramètres › Assistant vocal

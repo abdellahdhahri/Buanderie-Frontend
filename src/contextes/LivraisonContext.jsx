@@ -1,11 +1,12 @@
 import React, { createContext, useContext, useState, useCallback } from "react";
 import { useModal } from "./ModalContext";
 
+import { toast } from "sonner";
 export const LivraisonContext = createContext();
 export const useLivraison = () => useContext(LivraisonContext);
 
 export function LivraisonProvider({ children }) {
-  const { showAlert, showConfirm } = useModal();
+  const { showAlert } = useModal();
 
   const [selectedIds, setSelectedIds] = useState([]);
   const [loading,     setLoading]     = useState(false);
@@ -24,7 +25,7 @@ export function LivraisonProvider({ children }) {
     setLoading(true);
     try {
       await updateLinge(item.id, { ...item, etat: "LIVRE" });
-      showAlert("✅ Livré", `${code} → LIVRE`, "success");
+      toast.success("✅ Livré", { description: `${code} → LIVRE` });
     } catch (err) {
       showAlert("Erreur", err.message, "error");
     } finally { setLoading(false); }
@@ -32,8 +33,6 @@ export function LivraisonProvider({ children }) {
 
   const livrerSelection = useCallback(async (linges, updateLinge) => {
     if (!selectedIds.length) return;
-    const ok = await showConfirm("Livrer la sélection", `Livrer ${selectedIds.length} article(s) ?`, "question");
-    if (!ok) return;
 
     setLoading(true);
     try {
@@ -43,12 +42,12 @@ export function LivraisonProvider({ children }) {
           return linge ? updateLinge(id, { ...linge, etat: "LIVRE" }) : Promise.resolve();
         })
       );
-      showAlert("✅ Livraison effectuée", `${selectedIds.length} article(s) livrés`, "success");
+      toast.success("✅ Livraison effectuée", { description: `${selectedIds.length} article(s) livrés` });
       setSelectedIds([]);
     } catch (err) {
       showAlert("Erreur", err.message, "error");
     } finally { setLoading(false); }
-  }, [selectedIds, showAlert, showConfirm]);
+  }, [selectedIds, showAlert]);
 
   return (
     <LivraisonContext.Provider value={{

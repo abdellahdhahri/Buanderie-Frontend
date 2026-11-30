@@ -4,12 +4,12 @@ import { LingeContext } from "../../../contextes/LingeContext";
 import { useNavigate } from "react-router-dom";
 import { Check, Radio, RotateCcw, ScanLine, Shirt } from "lucide-react";
 import DialogueControleQualite from "../../dialogues/DialogueControleQualite";
-import DialogueRangementService from "../../dialogues/DialogueRangementService";
+import DialogueRangementEtagere from "../../dialogues/DialogueRangementEtagere";
 import { Page } from "../../kit";
 import { EmplacementMachine } from "../Lavage/PosteLavage";
 import { PliageProvider, usePliage } from "../../../contextes/PliageContext";
 import ScanInput from "../../utils/shared/ScanInput";
-import { getAgent, isAgentConnected } from "../../../services/agentService";
+import { getAgent, isAgentConnected, estAgentSession } from "../../../services/agentService";
 import "../Linge/WorkflowList.css";
 import "../Collecte/shared/CollecteRh.css";
 import "../Lavage/Lavage.css";
@@ -40,6 +40,8 @@ function PliageInner() {
   // Mode de lecture réglé dans Paramètres › Lecture / Scan
   const mode = isRfidMode ? "RFID" : "BARCODE";
   const [agent, setAgent] = useState(null);
+  // Saisie du code étagère en cours dans le dialogue de rangement : le scan de la page est suspendu
+  const [scanEtagere, setScanEtagere] = useState(false);
 
   // ✅ Récupérer l'agent depuis localStorage
   useEffect(() => {
@@ -119,16 +121,18 @@ function PliageInner() {
         />
       )}
       {rangementItem && !dialogueItem && (
-        <DialogueRangementService
+        <DialogueRangementEtagere
           key={rangementItem.id ?? rangementItem.codeBarre}
           item={rangementItem}
+          agent={agent}
           onClose={fermerRangement}
+          onModeScanChange={setScanEtagere}
         />
       )}
 
       <div className="rc-toolbar">
         <div className="rc-head__right">
-          {agent && (
+          {agent && !estAgentSession(agent) && (
             <div className="rc-agent">
               <span className="rc-agent__avatar">{initialesAgent}</span>
               <span className="rc-agent__text">
@@ -168,7 +172,7 @@ function PliageInner() {
                 borderColor={getBorderColor()}
                 keepFocus={true}
                 autoDebounce={true}
-                disabled={!agent || !!dialogueItem}
+                disabled={!agent || !!dialogueItem || (scanEtagere && !!rangementItem)}
               />
             </div>
             <EmplacementMachine

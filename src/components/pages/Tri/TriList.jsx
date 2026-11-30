@@ -5,7 +5,7 @@ import { useModal } from "../../../contextes/ModalContext";
 import { motion } from "framer-motion";
 import {
   ArrowRight, BarChart3, Boxes, CheckCircle, ClipboardCheck, ClipboardList, History, LogOut, RotateCcw,
-  Check, Loader2, ScanLine, UserCheck,
+  Check, GripVertical, Loader2, ScanLine, UserCheck,
 } from "lucide-react";
 import { DataTable, Code, Badge, VueSwitch, useVue, RowActions, RowButton, Modal, QuickStats } from "../../kit";
 import ValiderLotModal from "../../utils/shared/ValiderLotModal";
@@ -17,10 +17,12 @@ import "../Reception/Reception.css";
 import "./Tri.css";
 import { TriProvider, useTri } from "../../../contextes/TriContext";
 import ScanInput from "../../utils/shared/ScanInput";
+import { DragDropProvider, Draggable, DropZone } from "../../utils/shared/DragDrop";
 import GroupeLavageBadge from "../../utils/shared/GroupeLavageBadge";
-import { getAgent, isAgentConnected } from "../../../services/agentService";
+import { getAgent, isAgentConnected, estAgentSession } from "../../../services/agentService";
 import { suggererBacs, trierDansBac, versBacTri, libelleEtatBac } from "../../../services/bacTriService";
 
+import { toast } from "sonner";
 const API_URL = import.meta.env.VITE_API_URL || "http://localhost:8082";
 
 function TriInner() {
@@ -165,11 +167,7 @@ function TriInner() {
         };
         setAgentScanne(agentWithName);
         await chargerStatistiques(agentWithName.matricule);
-        showAlert(
-          t('tri.agent_identified'),
-          `✅ ${agentWithName.nomPrenom} (${agentWithName.matricule})`,
-          "success"
-        );
+        toast.success(t('tri.agent_identified'), { description: `✅ ${agentWithName.nomPrenom} (${agentWithName.matricule})` });
       } else {
         showAlert(
           t('tri.agent_not_found'),
@@ -226,17 +224,13 @@ function TriInner() {
         poidsTotal: prev.poidsTotal + (lingeEnCours.poids || 0)
       }));
 
-      showAlert(
-        t('tri.tri_success'),
-        t('tri.tri_success_weight', {
+      toast.success(t('tri.tri_success'), { description: t('tri.tri_success_weight', {
           code: lingeEnCours.codeSuivi || lingeEnCours.codeBarre,
           lotCode: lot.codeBac,
           poids: Number(lot.poidsDeclare || 0).toFixed(2),
           categorie: lot.categorie,
           typeCollecte: lot.typeCollecte
-        }),
-        "success"
-      );
+        }) });
 
       setTimeout(() => { if (isMounted.current) setLingeScanne(null); }, 2000);
 
@@ -266,11 +260,7 @@ function TriInner() {
       }
 
       if (linge.etat !== "RECEPTION") {
-        showAlert(
-          t('tri.invalid_state'),
-          t('tri.invalid_state_text', { code: code, etat: linge.etat }),
-          "warning"
-        );
+        toast.warning(t('tri.invalid_state'), { description: t('tri.invalid_state_text', { code: code, etat: linge.etat }) });
         return;
       }
 
@@ -285,13 +275,9 @@ function TriInner() {
       }
 
       if (lots.length === 0) {
-        showAlert(
-          t('tri.no_lot_available_title'),
-          t('tri.no_lot_available_message', {
+        toast.warning(t('tri.no_lot_available_title'), { description: t('tri.no_lot_available_message', {
             typeCollecte: linge.typeCollecte
-          }),
-          "warning"
-        );
+          }) });
         setLingeScanne(null);
         setLingeEnCours(null);
         return;
@@ -318,7 +304,7 @@ function TriInner() {
       .then(ok => {
         if (ok && isMounted.current) {
           resetAllStates(true);
-          showAlert(t('tri.logout_success'), "✅ Agent déconnecté", "info");
+          toast.info(t('tri.logout_success'), { description: "✅ Agent déconnecté" });
         }
       });
   }, [showConfirm, showAlert, resetAllStates, t]);
@@ -328,7 +314,7 @@ function TriInner() {
       .then(ok => {
         if (ok && isMounted.current) {
           resetAllStates(true);
-          showAlert(t('tri.reset_success'), "✅ Tout a été réinitialisé", "info");
+          toast.info(t('tri.reset_success'), { description: "✅ Tout a été réinitialisé" });
         }
       });
   }, [showConfirm, showAlert, resetAllStates, t]);
@@ -421,6 +407,7 @@ function TriInner() {
           closeOnOverlay={false}
           className="tr-choix"
         >
+          <DragDropProvider>
           <div className="tr-modal__body" data-modal="true">
             <div className="tr-modal__hint" style={{ justifyContent: "space-between" }}>
               <span style={{ display: "inline-flex", alignItems: "center", gap: 8 }}>
@@ -463,19 +450,50 @@ function TriInner() {
                 onRowDoubleClick={(l) => affecterAuLot(l.codeBac)}
               />
             ) : (
-              <div className="lot-basket-grid">
-                {lotsSuggere.map((lot, index) => (
-                  <LotBasketCard key={lot.codeBac || index} lot={lot} t={t} sansCapacite onSelect={() => affecterAuLot(lot.codeBac)} />
-                ))}
-              </div>
+              <>
+                {lingeEnCours && (
+                  <Draggable
+                    type="linge"
+                    data={lingeEnCours}
+                    disabled={isLoading}
+                    poignee={false}
+                    poigneeLabel={t("tri.drag_linen", "Glissez le linge sur un bac")}
+                    className="tr-linge-drag"
+                    apercu={<span className="dd-chip"><CategoryTile categorie={lingeEnCours.categorie} size={22} bare /> {lingeEnCours.codeSuivi || lingeEnCours.codeBarre}</span>}
+                  >
+                    <CategoryTile categorie={lingeEnCours.categorie} size={32} />
+                    <span className="tr-linge-drag__text">
+                      <strong>{lingeEnCours.codeSuivi || lingeEnCours.codeBarre}</strong>
+                      <small>{t("tri.drag_linen", "Glissez le linge sur un bac")}</small>
+                    </span>
+                    <GripVertical size={18} className="tr-linge-drag__grip" aria-hidden="true" />
+                  </Draggable>
+                )}
+                <div className="lot-basket-grid">
+                  {lotsSuggere.map((lot, index) => (
+                    <DropZone
+                      key={lot.codeBac || index}
+                      id={`tri-bac-${lot.codeBac || index}`}
+                      accepts={["linge"]}
+                      disabled={isLoading || !lot.codeBac}
+                      onDrop={() => affecterAuLot(lot.codeBac)}
+                      label={t("tri.drop_here", "Déposer ici")}
+                      className="tr-bac-drop"
+                    >
+                      <LotBasketCard lot={lot} t={t} sansCapacite onSelect={() => affecterAuLot(lot.codeBac)} />
+                    </DropZone>
+                  ))}
+                </div>
+              </>
             )}
           </div>
+          </DragDropProvider>
         </Modal>
       )}
 
       <div className="rc-toolbar">
         <div className="rc-head__right">
-            {agentScanne && (
+            {agentScanne && !estAgentSession(agentScanne) && (
               <div className="rc-agent">
                 <span className="rc-agent__avatar">{initialesTri(nomAgent)}</span>
                 <span className="rc-agent__text">

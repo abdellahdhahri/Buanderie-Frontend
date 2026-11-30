@@ -7,6 +7,7 @@ import React, {
 
 import { useTranslation } from "react-i18next";
 import { languageDirections } from "./index";
+import { setSetting } from "../utils/appSettings";
 
 const LanguageContext = createContext();
 
@@ -51,7 +52,9 @@ export function LanguageProvider({ children }) {
   }, [i18n]);
 
   // Fonction utilisée par LanguageSwitcher
-  const changeLanguage = (langCode) => {
+  // Changement immédiat, sans rechargement : tous les composants qui utilisent
+  // useTranslation() se mettent à jour via l'événement « languageChanged ».
+  const changeLanguage = async (langCode) => {
     localStorage.setItem("i18nextLng", langCode);
 
     document.documentElement.lang = langCode;
@@ -60,8 +63,12 @@ export function LanguageProvider({ children }) {
 
     setCurrentLanguage(langCode);
 
-    // Rechargement complet de l'application
-    window.location.reload();
+    // La voix de l'assistant suit l'interface (seuls FR et AR sont parlés)
+    if (langCode === "fr" || langCode === "ar") {
+      setSetting("voice.lang", langCode);
+    }
+
+    await i18n.changeLanguage(langCode);
   };
 
   const value = {

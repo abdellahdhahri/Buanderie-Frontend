@@ -7,6 +7,7 @@ import { scannerBacPourCycle, lingesDuBac, demarrerCycleBac, ajouterBacAuCycle, 
 import { estCycleInfecte, terminerCycleLavage } from "../services/lavageInfecteService";
 import Swal from "../components/kit/dialogueApi";
 
+import { toast } from "sonner";
 async function demanderPoids(codeLot, suggestion) {
   const { value, isConfirmed } = await Swal.fire({
     title: `Poids du bac ${codeLot}`,
@@ -44,7 +45,7 @@ export const LavageContext = createContext();
 export const useLavage = () => useContext(LavageContext);
 
 export function LavageProvider({ children }) {
-  const { showAlert, showConfirm } = useModal();
+  const { showAlert } = useModal();
   const { verifierHabilitation } = useAuth();
 
   const [agent, setAgent] = useState(null);
@@ -192,22 +193,16 @@ export function LavageProvider({ children }) {
 
   const terminerCycle = useCallback(async (cycle) => {
     if (!cycle?.id) return;
-    const ok = await showConfirm(
-      "Fin du lavage",
-      `Terminer le cycle #${cycle.numeroCycle || cycle.id}${cycle.machine?.code ? ` (machine ${cycle.machine.code})` : ""} ?`,
-      "question"
-    );
-    if (!ok) return;
     setCycleEnFin(cycle.id);
     try {
       await finirCycle(cycle);
-      showAlert("✅ Lavage terminé", `Cycle #${cycle.numeroCycle || cycle.id} terminé.`, "success");
+      toast.success("✅ Lavage terminé", { description: `Cycle #${cycle.numeroCycle || cycle.id} terminé.` });
     } catch (err) {
       showAlert("❌ Erreur", err.message, "error");
     } finally {
       setCycleEnFin(null);
     }
-  }, [showAlert, showConfirm, finirCycle]);
+  }, [showAlert, finirCycle]);
 
   const scannerMachine = useCallback(async (code) => {
     setLoading(true);
@@ -217,11 +212,11 @@ export function LavageProvider({ children }) {
       const m = await r.json();
       const occupee = cyclesActifs.find((c) => c.machine?.code === m.code);
       if (occupee) {
-        showAlert("⚠️ Machine occupée", `${m.code} lave déjà le cycle #${occupee.numeroCycle || occupee.id}. Terminez-le ou scannez une autre machine.`, "warning");
+        toast.warning("⚠️ Machine occupée", { description: `${m.code} lave déjà le cycle #${occupee.numeroCycle || occupee.id}. Terminez-le ou scannez une autre machine.` });
         return false;
       }
       if (m.etat === "EN_COURS") {
-        showAlert("⚠️ Machine occupée", `${code} est déjà en cours.`, "warning");
+        toast.warning("⚠️ Machine occupée", { description: `${code} est déjà en cours.` });
         return false;
       }
       setMachine(m);
@@ -249,14 +244,14 @@ export function LavageProvider({ children }) {
     try {
       const codeBac = code.trim();
       if (lotsSelectionnes.find(ls => ls.lot.codeLot === codeBac)) {
-        showAlert("⚠️ Déjà ajouté", `Le bac ${codeBac} est déjà dans le chargement.`, "info");
+        toast.info("⚠️ Déjà ajouté", { description: `Le bac ${codeBac} est déjà dans le chargement.` });
         return;
       }
       let lotInfo;
       try {
         lotInfo = await scannerBacPourCycle("lavage", codeBac);
       } catch (err) {
-        if (/aucun programme/i.test(err.message || "")) showAlert("Aucun programme de lavage disponible", err.message, "warning");
+        if (/aucun programme/i.test(err.message || "")) toast.warning("Aucun programme de lavage disponible", { description: err.message });
         else showAlert(`Bac ${codeBac}`, err.message, "error");
         return;
       }
@@ -292,22 +287,16 @@ export function LavageProvider({ children }) {
     }
 
     if (!lotsSelectionnes.length) {
-      showAlert("⚠️ Aucun bac", "Sélectionnez au moins un bac.", "warning");
+      toast.warning("⚠️ Aucun bac", { description: "Sélectionnez au moins un bac." });
       return;
     }
 
     if (!machine) {
-      showAlert("⚠️ Aucune machine", "Scannez une machine d'abord.", "warning");
+      toast.warning("⚠️ Aucune machine", { description: "Scannez une machine d'abord." });
       return;
     }
 
     const programmeChoisi = lotsSelectionnes[0]?.scanInfo?.programmeRecommande;
-    const ok = await showConfirm(
-      "Démarrer le lavage",
-      `${lotsSelectionnes.length} bac(s) — ${poidsTotal.toFixed(1)} kg\nMachine : ${machine?.code}${programmeChoisi ? `\nProgramme : ${programmeChoisi}` : ""}`,
-      "question"
-    );
-    if (!ok) return;
 
     const poidsLots = [];
     for (const ls of lotsSelectionnes) {
@@ -358,7 +347,7 @@ export function LavageProvider({ children }) {
         try {
           await ajouterBacAuCycle("lavage", cycle.id, ls.lot.codeLot, poidsLots[i]);
         } catch (errAjout) {
-          showAlert(`Bac ${ls.lot.codeLot}`, errAjout.message, "warning");
+          toast.warning(`Bac ${ls.lot.codeLot}`, { description: errAjout.message });
         }
       }
       
@@ -374,23 +363,21 @@ export function LavageProvider({ children }) {
       setEtapeBlanc("MACHINE");
       chargerCyclesActifs();
       chargerLots();
-      showAlert("🚀 Lavage démarré", `Cycle #${cycle.numeroCycle || cycle.id} en cours sur ${machine.code}. Vous pouvez lancer un autre lavage.`, "success");
+      toast.success("🚀 Lavage démarré", { description: `Cycle #${cycle.numeroCycle || cycle.id} en cours sur ${machine.code}. Vous pouvez lancer un autre lavage.` });
     } catch (err) {
-      if (/aucun programme/i.test(err.message || "")) showAlert("Aucun programme de lavage disponible", err.message, "warning");
+      if (/aucun programme/i.test(err.message || "")) toast.warning("Aucun programme de lavage disponible", { description: err.message });
       else showAlert("❌ Erreur", err.message || "Erreur lors du démarrage", "error");
     } finally {
       setLoading(false);
     }
-  }, [lotsSelectionnes, machine, agent, showAlert, showConfirm, chargerCyclesActifs, chargerLots, verifierHabilitation, produitsUtilises]);
+  }, [lotsSelectionnes, machine, agent, showAlert, chargerCyclesActifs, chargerLots, verifierHabilitation, produitsUtilises]);
 
   const terminerLavage = useCallback(async () => {
     if (!cycleId) {
-      showAlert("⚠️ Aucun cycle", "Aucun cycle en cours.", "warning");
+      toast.warning("⚠️ Aucun cycle", { description: "Aucun cycle en cours." });
       return;
     }
     
-    const ok = await showConfirm("Fin du lavage", `Terminer le cycle #${cycleId} ?`, "question");
-    if (!ok) return;
     
     setLoading(true);
     try {
@@ -403,13 +390,13 @@ export function LavageProvider({ children }) {
       }
       setEtapeBlanc("TERMINE");
       setCycleInfo(null);
-      showAlert("✅ Lavage terminé", `Cycle #${cycleId} terminé.`, "success");
+      toast.success("✅ Lavage terminé", { description: `Cycle #${cycleId} terminé.` });
     } catch (err) {
       showAlert("❌ Erreur", err.message, "error");
     } finally {
       setLoading(false);
     }
-  }, [cycleId, showAlert, showConfirm]);
+  }, [cycleId, showAlert]);
 
   const ajouterProduit = useCallback((produit) => {
     setProduitsUtilises((prev) => (prev.some((p) => p.id === produit.id) ? prev : [...prev, produit]));

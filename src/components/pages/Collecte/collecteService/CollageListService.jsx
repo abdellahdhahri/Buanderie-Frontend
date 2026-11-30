@@ -17,13 +17,14 @@ import { ResumeCollecte } from "./components/ResumeCollecte";
 import { CollecteStyles } from "../shared/CollecteStyles";
 import { useCircuitInfecte } from "../../../../hooks/useEstablishment";
 
+import { toast } from "sonner";
 const API_URL = import.meta.env.VITE_API_URL || 'http://localhost:8082';
 
 
 function CollageListServiceInner({ modeChambre = false }) {
   const circuitInfecte = useCircuitInfecte();
   const { t } = useTranslation();
-  const { showAlert, showConfirm } = useModal();
+  const { showAlert } = useModal();
 
   const [agent, setAgent] = useState(null);
   const [collecte, setCollecte] = useState(null);
@@ -111,7 +112,7 @@ function CollageListServiceInner({ modeChambre = false }) {
           error: null,
         });
         setTimeout(() => setScanStatus(null), 1500);
-        showAlert(libelle, res.nbAttendus + " " + t('collecte.linens'), "success");
+        toast.success(libelle, { description: res.nbAttendus + " " + t('collecte.linens') });
       } catch (e) {
         setScanStatus({ loading: false, success: null, error: e.message });
         showAlert(e.message, "", "error");
@@ -156,11 +157,7 @@ function CollageListServiceInner({ modeChambre = false }) {
         error: null,
       });
       setTimeout(() => setScanStatus(null), 1500);
-      showAlert(
-        svc.code,
-        res.nbAttendus + " " + t('collecte.linens'),
-        "success"
-      );
+      toast.success(svc.code, { description: res.nbAttendus + " " + t('collecte.linens') });
     } catch (e) {
       setScanStatus({ loading: false, success: null, error: e.message });
       showAlert(e.message, "", "error");
@@ -183,11 +180,7 @@ function CollageListServiceInner({ modeChambre = false }) {
           success: null,
           error: t('collecte.errors.red_bac_detected'),
         });
-        showAlert(
-          t('collecte.errors.red_bac_detected'),
-          t('collecte.errors.scan_white_first'),
-          "warning"
-        );
+        toast.warning(t('collecte.errors.red_bac_detected'), { description: t('collecte.errors.scan_white_first') });
         return;
       }
       setBacBlanc({ bacId: res.bacId, codeBac: res.codeBac });
@@ -200,7 +193,7 @@ function CollageListServiceInner({ modeChambre = false }) {
         error: null,
       });
       setTimeout(() => setScanStatus(null), 1500);
-      showAlert(t('collecte.white_bac'), res.codeBac, "success");
+      toast.success(t('collecte.white_bac'), { description: res.codeBac });
     } catch (e) {
       setScanStatus({ loading: false, success: null, error: e.message });
       showAlert(e.message, "", "error");
@@ -210,7 +203,7 @@ function CollageListServiceInner({ modeChambre = false }) {
   }, [collecte, showAlert, t]);
 const handleScanBlanc = useCallback(async code => {
   if (!bacBlanc?.bacId) {
-    showAlert(t('collecte.errors.scan_white_first'), "", "warning");
+    toast.warning(t('collecte.errors.scan_white_first'), { description: "" });
     return;
   }
   setLoading(true);
@@ -258,7 +251,7 @@ const handleScanBlanc = useCallback(async code => {
         { codeOuTag: linge.codeBarre }
       );
       majLinge(linge.lingeId, "PROPRE");
-      showAlert(t('collecte.propre'), linge.codeBarre, "info");
+      toast.info(t('collecte.propre'), { description: linge.codeBarre });
     } catch (e) {
       showAlert(e.message, "", "error");
     } finally {
@@ -275,7 +268,7 @@ const handleScanBlanc = useCallback(async code => {
         { lingeId: linge.lingeId }
       );
       majLinge(linge.lingeId, "MANQUANT");
-      showAlert(t('collecte.missing'), linge.codeBarre, "warning");
+      toast.warning(t('collecte.missing'), { description: linge.codeBarre });
     } catch (e) {
       showAlert(e.message, "", "error");
     } finally {
@@ -297,11 +290,7 @@ const handleScanBlanc = useCallback(async code => {
       const quantiteTotale = res?.quantiteTotale ?? items.reduce((s, i) => s + i.quantiteDeclaree, 0);
       setBacsDeclares(p => [...p, { ...res, quantiteTotale, items: res?.items || items }]);
       setDlgBac(false);
-      showAlert(
-        t('collecte.bac_infecte.declared', 'Quantités infectées enregistrées'),
-        t('collecte.bac_infecte.declared_text', 'Bac {{code}} · {{n}} pièce(s)', { code: res?.codeBac || bacId, n: quantiteTotale }),
-        "warning"
-      );
+      toast.warning(t('collecte.bac_infecte.declared', 'Quantités infectées enregistrées'), { description: t('collecte.bac_infecte.declared_text', 'Bac {{code}} · {{n}} pièce(s)', { code: res?.codeBac || bacId, n: quantiteTotale }) });
     } catch (e) {
       showAlert(t('collecte.bac_infecte.refused', 'Déclaration refusée'), e.message, "error");
       throw e;
@@ -318,40 +307,28 @@ const handleCloturer = useCallback(async () => {
   const nbManquants = collecte?.linges?.filter(l => l.statut === "MANQUANT").length || 0;
 
   if (nbTraites === 0 && nbBacs === 0) {
-    showAlert(
-      t('collecte.errors.nothing_to_close'),
-      t('collecte.errors.scan_at_least_one'),
-      "warning"
-    );
+    toast.warning(t('collecte.errors.nothing_to_close'), { description: t('collecte.errors.scan_at_least_one') });
     return;
   }
 
-  // Construire un message récapitulatif complet
+  // Récapitulatif affiché en notification après la clôture (plus de confirmation).
   const parts = [];
   if (nbBlancs > 0) parts.push(`${nbBlancs} ${t('collecte.white_linens')}${nbBlancs > 1 ? "s" : ""}`);
   if (nbPropres > 0) parts.push(`${nbPropres} ${t('collecte.propre')}${nbPropres > 1 ? "s" : ""}`);
   if (nbManquants > 0) parts.push(`${nbManquants} ${t('collecte.missing')}${nbManquants > 1 ? "s" : ""}`);
   if (nbBacs > 0) parts.push(t('collecte.bac_infecte.summary', '{{n}} pièce(s) infectée(s) déclarée(s)', { n: nbInfectes }));
 
-  if (
-    !(await showConfirm(
-      t('collecte.close_collection'),
-      parts.join(" + "),
-      "question"
-    ))
-  )
-    return;
-
   setLoading(true);
   try {
     const res = await apiCall(`/api/collecte/service/${collecte.id}/cloturer`);
     setResume({ ...res, serviceNom: collecte.serviceNom });
+    toast.success(t('collecte.close_collection'), { description: parts.join(" + ") });
   } catch (e) {
     showAlert(e.message, "", "error");
   } finally {
     setLoading(false);
   }
-}, [collecte, bacsDeclares, nbInfectes, showAlert, showConfirm, t]);
+}, [collecte, bacsDeclares, nbInfectes, showAlert, t]);
 
   const handleScan = useCallback(async code => {
     setScanVal("");

@@ -109,6 +109,17 @@ export const LABEL_TYPES = {
     defaults: { size: "60x40", fields: ["service"] },
     sample: { code: "ARS-12", nom: "Arsenal bloc", serviceNom: "BLOC OP." },
   },
+  etagere: {
+    color: "#0794a4",
+    code: (it) => it.codeBarre || it.code || `ETG-${it.id}`,
+    fields: {
+      code: { fr: "Étagère", get: (it) => it.code || "" },
+      service: { fr: "Service", get: (it, ctx) => (it.horsService ? "Hors service" : it.uniformes ? "Uniformes" : (it.service || serviceName(it, ctx))) },
+      capacite: { fr: "Capacité", get: (it) => (it.capacite != null ? String(it.capacite) : "") },
+    },
+    defaults: { size: "60x40", fields: ["code", "service"] },
+    sample: { code: "B2", codeBarre: "ETG4F2A9C1D7", service: "CARDIO", capacite: 40 },
+  },
   etape: {
     color: "#7c3aed",
     code: (it) => it.codeBarre || it.code || `ETAPE-${it.id}`,

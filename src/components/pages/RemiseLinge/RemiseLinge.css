@@ -11,3 +11,8 @@
 .rl-foot { margin-top: 4px; border: 1px solid var(--rc-border); border-radius: 10px; }
 .cl-line__tag--info { color: var(--rc); background: var(--rc-soft); border-color: color-mix(in srgb, var(--rc) 30%, transparent); }
 .rl-cancel-on { border-color: var(--rc-sac) !important; color: var(--rc-sac) !important; background: color-mix(in srgb, var(--rc-sac) 8%, transparent) !important; }
+
+/* Onglets : remise des linges / remise uniformes */
+.rl-tabs { display: flex; flex-wrap: wrap; gap: 8px; margin-bottom: 12px; }
+.rl-tab { gap: 6px; }
+.rl-tab.is-on { border-color: var(--rc) !important; color: var(--rc) !important; background: var(--rc-soft) !important; font-weight: 700; }

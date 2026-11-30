@@ -102,12 +102,10 @@ export const fetchAgentByCode = async (code) => {
 export const fetchChambre = async (codeBarre) => {
   const token = getTokenFromStorage();
   const agent = getAgentFromStorage();
-  
-  if (!agent) {
-    throw new Error("Aucun agent connecté");
-  }
 
-  const url = `${API_URL}/api/distribution/chambre?codeBarre=${encodeURIComponent(codeBarre)}&matriculeAgent=${encodeURIComponent(agent.matricule)}`;
+  // Lecture seule : le badge n'est pas exigé, il est seulement transmis s'il est connu.
+  const url = `${API_URL}/api/distribution/chambre?codeBarre=${encodeURIComponent(codeBarre)}`
+    + (agent?.matricule ? `&matriculeAgent=${encodeURIComponent(agent.matricule)}` : "");
   console.log("📡 Appel API chambre:", url);
 
   const response = await fetch(url, {

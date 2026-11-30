@@ -1,0 +1,23 @@
+.dd-item { position: relative; cursor: grab; }
+.dd-item--libre { touch-action: none; user-select: none; }
+.dd-item.is-dragging { opacity: .35; filter: grayscale(.4); }
+.dd-grip { position: absolute; top: 6px; right: 6px; z-index: 3; display: inline-flex; align-items: center; justify-content: center; width: 28px; height: 28px; border-radius: 8px; color: #94a3b8; background: rgba(255, 255, 255, .85); border: 1px solid #e2e8f0; cursor: grab; touch-action: none; opacity: .75; transition: opacity .15s ease, color .15s ease; }
+.dd-item:hover .dd-grip { opacity: 1; color: #475569; }
+.dd-grip:active { cursor: grabbing; }
+
+.dd-ghost { position: fixed; top: 0; left: 0; z-index: 9999; pointer-events: none; will-change: transform; filter: drop-shadow(0 14px 24px rgba(15, 23, 42, .25)); }
+
+[data-dropzone] { position: relative; transition: box-shadow .15s ease, background-color .15s ease; }
+.dd-armed { box-shadow: 0 0 0 2px rgba(7, 148, 164, .45), 0 0 0 6px rgba(7, 148, 164, .08) !important; }
+.dd-over { box-shadow: 0 0 0 3px #0794a4, 0 0 0 9px rgba(7, 148, 164, .16) !important; background-color: rgba(7, 148, 164, .05) !important; }
+.dd-label { position: absolute; left: 50%; bottom: 12px; z-index: 4; transform: translateX(-50%); padding: 6px 14px; border-radius: 999px; background: #0794a4; color: #fff; font-size: .8rem; font-weight: 700; white-space: nowrap; pointer-events: none; box-shadow: 0 4px 12px rgba(7, 148, 164, .35); opacity: .85; }
+.dd-over .dd-label { opacity: 1; }
+
+/* Aperçu compact suivant le pointeur */
+.dd-chip { display: inline-flex; align-items: center; gap: 8px; padding: 8px 14px; border-radius: 999px; background: #0794a4; color: #fff; font-weight: 800; font-size: .88rem; white-space: nowrap; }
+.dd-chip small { font-weight: 600; opacity: .85; }
+.dd-chip.is-retrait { background: #dc2626; }
+
+.dark .dd-grip { background: rgba(30, 41, 59, .9); border-color: #334155; color: #94a3b8; }
+
+@media (prefers-reduced-motion: reduce) { [data-dropzone] { transition: none; } }

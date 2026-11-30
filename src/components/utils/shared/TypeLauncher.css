@@ -29,7 +29,8 @@
 
 .tl-grid {
   display: grid;
-  grid-template-columns: repeat(3, minmax(0, 280px));
+  /* Autant de colonnes que de cartes : les cartes restent centrées */
+  grid-template-columns: repeat(var(--tl-cols, 3), minmax(0, 280px));
   justify-content: center;
   gap: 22px;
   width: 100%;

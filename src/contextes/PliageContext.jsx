@@ -5,6 +5,7 @@ import { getAgent, isAgentConnected } from "../services/agentService";
 import { lireMessageServeur } from "../services/lavageInfecteService";
 import i18n from "../i18n";
 
+import { toast } from "sonner";
 const API_URL = import.meta.env.VITE_API_URL || "http://localhost:8082";
 
 export const PliageContext = createContext();
@@ -56,7 +57,7 @@ export function PliageProvider({ children }) {
           poste: personnel.fonction || "AGENT_PLIAGE"
         };
         setAgent(ag);
-        showAlert("Agent identifié", `✅ ${ag.nomPrenom || ag.nom} (${ag.codeBarre || ag.matricule})`, "success");
+        toast.success("Agent identifié", { description: `✅ ${ag.nomPrenom || ag.nom} (${ag.codeBarre || ag.matricule})` });
         return true;
       }
       showAlert("Agent introuvable", `❌ L'agent [${code}] n'existe pas.`, "error");
@@ -96,7 +97,7 @@ export function PliageProvider({ children }) {
     }
 
     if (!currentAgent) {
-      showAlert("Agent requis", "Scannez votre badge d'abord.", "warning");
+      toast.warning("Agent requis", { description: "Scannez votre badge d'abord." });
       return;
     }
 
@@ -128,7 +129,7 @@ export function PliageProvider({ children }) {
       setDialogueItem(item);
     } catch (err) {
       if (err.status === 400 && /infect/i.test(err.message || "")) {
-        showAlert(i18n.t("lavage_infecte.pliage_refused"), err.message, "warning");
+        toast.warning(i18n.t("lavage_infecte.pliage_refused"), { description: err.message });
       } else {
         showAlert("Erreur pliage", `❌ ${err.message}`, "error");
       }
@@ -166,7 +167,7 @@ export function PliageProvider({ children }) {
           try { msg = JSON.parse(txt).message || txt; } catch { /* réponse texte brute */ }
           throw new Error(msg);
         }
-        showAlert("⚠️ Réclamation créée", `${typeReclamation.label} signalé pour ${currentItem.codeBarre}`, "warning");
+        toast.warning("⚠️ Réclamation créée", { description: `${typeReclamation.label} signalé pour ${currentItem.codeBarre}` });
       } else {
         setRangementItem(currentItem);
       }

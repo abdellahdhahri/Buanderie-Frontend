@@ -161,7 +161,7 @@ export function TypeLauncher({ title, subtitle, types, mode }) {
         {subtitle && <p>{subtitle}</p>}
       </div>
 
-      <div className="tl-grid">
+      <div className="tl-grid" style={{ "--tl-cols": types.length }}>
         {types.map((type, i) => (
           <motion.button
             key={type.id}

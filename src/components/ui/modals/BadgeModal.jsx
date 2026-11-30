@@ -6,15 +6,19 @@ import './BadgeModal.css';
 import Button from '../Badge/Button';
 import logoSoftsys from '../../../assets/logo_SoftSys.png';
 
-const staticEmployee = {
-    nom: "administrateur ",
-    prenom: "",
-    fonction: "",
-    matricule: "",
-    service: "Buanderie",
-    codeBarre: "P0000025",
-    photo: null
-};
+const texte = (v) => (v == null ? "" : String(v).trim());
+
+/** Normalise les données de l'agent reçues en prop (aucune valeur par défaut inventée). */
+const normaliserEmploye = (e) => ({
+    nom: texte(e?.nom),
+    prenom: texte(e?.prenom),
+    fonction: texte(e?.fonction),
+    matricule: texte(e?.matricule),
+    service: texte(e?.service),
+    zone: texte(e?.zone),
+    codeBarre: texte(e?.codeBarre),
+    photo: e?.photo || null,
+});
 
 const RealBarcode = ({ value }) => {
     const [dataUrl, setDataUrl] = useState("");
@@ -89,9 +93,10 @@ const RealQRCode = ({ value }) => {
     );
 };
 
-const BadgeModal = ({ isOpen, onClose }) => {
+const BadgeModal = ({ isOpen, onClose, employee: employeeProp }) => {
 
-    const employee = staticEmployee;
+    const employee = normaliserEmploye(employeeProp);
+    const codeBadge = employee.codeBarre || employee.matricule;
 
     const printRef = useRef();
 
@@ -313,7 +318,7 @@ ${clone.innerHTML}
         };
     }, [isOpen]);
 
-    if (!isOpen) return null;
+    if (!isOpen || !employeeProp) return null;
 
     const handleColorChange = (e) => {
         const { name, value } = e.target;
@@ -397,20 +402,29 @@ ${clone.innerHTML}
                                 </div>
 
                                 <div className="badge-card-info">
-                                    <h2 className="badge-name">{employee.nom} {employee.prenom}</h2>
-                                    <p className="badge-role" style={{color: colors.primary}}>{employee.fonction}</p>
+                                    <h2 className="badge-name">{`${employee.nom} ${employee.prenom}`.trim() || "—"}</h2>
+                                    {employee.fonction && <p className="badge-role" style={{color: colors.primary}}>{employee.fonction}</p>}
                                     <div className="badge-divider" style={{background: colors.tertiary}}></div>
-                                    <p className="badge-matricule" style={{color: colors.primary}}>{employee.matricule}</p>
-                                    <p className="badge-company" style={{color: colors.primary}}>{employee.service}</p>
+                                    {employee.matricule && <p className="badge-matricule" style={{color: colors.primary}}>{employee.matricule}</p>}
+                                    {employee.service && <p className="badge-company" style={{color: colors.primary}}>{employee.service}</p>}
+                                    {employee.zone && (
+                                        <p className="badge-company" style={{color: colors.primary, fontWeight: 700, textTransform: "uppercase"}}>{employee.zone}</p>
+                                    )}
                                 </div>
 
                                 <div className="badge-codes">
-                                    <div className="barcode-placeholder">
-                                        <RealBarcode value={employee.matricule || employee.codeBarre || "000000"} />
-                                    </div>
-                                    <div className="qrcode-placeholder">
-                                        <RealQRCode value={employee.codeBarre || employee.matricule || "000000"} />
-                                    </div>
+                                    {codeBadge ? (
+                                        <>
+                                            <div className="barcode-placeholder">
+                                                <RealBarcode value={codeBadge} />
+                                            </div>
+                                            <div className="qrcode-placeholder">
+                                                <RealQRCode value={codeBadge} />
+                                            </div>
+                                        </>
+                                    ) : (
+                                        <p className="badge-company" style={{color: "#b91c1c"}}>Aucun code-barre</p>
+                                    )}
                                 </div>
                             </div>
 
@@ -471,6 +485,7 @@ ${clone.innerHTML}
                         type="button"
                         variant="primary"
                         onClick={handlePrint}
+                        disabled={!codeBadge}
                         icon={
                             <svg width="18" height="18" fill="none" stroke="currentColor" strokeWidth="2" viewBox="0 0 24 24">
                                 <path strokeLinecap="round" strokeLinejoin="round" d="M17 17h2a2 2 0 002-2v-4a2 2 0 00-2-2H5a2 2 0 00-2 2v4a2 2 0 002 2h2m2 4h6a2 2 0 002-2v-4H7v4a2 2 0 002 2zM9 9V5a2 2 0 012-2h2a2 2 0 012 2v4M7 13h10" />

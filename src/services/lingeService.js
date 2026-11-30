@@ -81,3 +81,23 @@ export async function declarerLingesManquants(linges, options, parallele = 4) {
   }
   return linges.length;
 }
+
+/** Chambre et lit auxquels un linge est rattaché ({ chambre, lit }, valeurs null si absent). */
+export async function chargerEmplacementLinge(linge) {
+  const lireJson = async (url) => {
+    try {
+      const res = await apiFetch(url);
+      return res.ok ? await res.json() : null;
+    } catch { return null; }
+  };
+  const complet = linge?.id ? (await lireJson(`/api/linges/${linge.id}`)) || {} : {};
+  const litId = complet.litId ?? linge?.litId ?? linge?.lit_id ?? null;
+  const chambreId = complet.chambreId ?? linge?.chambreId ?? linge?.chambre_id ?? null;
+
+  const lit = litId != null ? await lireJson(`/api/lits/${litId}`) : null;
+  const idChambre = chambreId ?? lit?.chambreId ?? null;
+  const chambre = idChambre != null
+    ? (await lireJson(`/api/chambres/${idChambre}`)) || { id: idChambre, code: lit?.chambreCode ?? null }
+    : null;
+  return { chambre, lit };
+}

@@ -4,8 +4,7 @@ import { toast } from "sonner";
 import { BarChart3, DoorOpen, BedDouble, Shirt, Flag, Plus, Undo2, ArrowRight, LogOut, Check } from "lucide-react";
 import { getAgentFromStorage, fetchChambre, poserLinge, poserLingeChambre, retirerLingeDistribue } from "../../../services/distributionChambreService";
 import MuteButton from "../../utils/MuteButton";
-import { useVoiceGuide } from "../../../hooks/useVoiceGuide";
-import { getSetting } from "../../../utils/appSettings";
+import { useVoiceGuide, useVoiceLang } from "../../../hooks/useVoiceGuide";
 import { useRattachementChambre } from "../../../hooks/useEstablishment";
 import { ConfirmDialog, Code, QuickStats } from "../../kit";
 import {
@@ -42,8 +41,8 @@ function Resume({ res, modeChambre, onNouvelle, onTerminer }) {
           {res.litsEquipes.map((l) => (
             <LigneCollecte
               key={l.litId}
-              icone={<BedDouble size={18} strokeWidth={2} />}
-              titre={`${t("distribution_chambre.bed", "Lit")} ${l.codeLit}`}
+              icone={l.litId === "CHAMBRE" ? <DoorOpen size={18} strokeWidth={2} /> : <BedDouble size={18} strokeWidth={2} />}
+              titre={l.litId === "CHAMBRE" ? t("distribution_chambre.on_room", "Linges de la chambre") : `${t("distribution_chambre.bed", "Lit")} ${l.codeLit}`}
               code={`${l.nb} ${t("distribution_chambre.distributed", "distribué(s)").toLowerCase()}`}
               etat={<PastilleEtat tone="ok">{t("distribution_chambre.completed", "Équipé")}</PastilleEtat>}
             />
@@ -53,6 +52,16 @@ function Resume({ res, modeChambre, onNouvelle, onTerminer }) {
     </section>
   );
 }
+
+
+// Retrouve un lit à partir d'un code scanné (code du lit, référence ou identifiant), sans tenir compte de la casse.
+const trouverLitParCode = (lits, code) => {
+  const c = String(code || "").trim().toUpperCase();
+  if (!c) return null;
+  return (lits || []).find((l) =>
+    [l.codeLit, l.code, l.reference, l.litId].some((v) => v != null && String(v).trim().toUpperCase() === c)
+  ) || null;
+};
 
 export default function DistributionChambre() {
   const { t } = useTranslation();
@@ -78,8 +87,13 @@ export default function DistributionChambre() {
   const [confirmerReset, setConfirmerReset] = useState(false);
   const [modeRetrait, setModeRetrait] = useState(false);
   const [aRetirer, setARetirer] = useState(null);
+  // Cible de la distribution après le scan de la chambre : "LIT" (lit choisi) ou
+  // "CHAMBRE" (rideaux, couvertures… posés sans lit). En mode rattachement chambre,
+  // tout va sur la chambre.
+  const [cible, setCible] = useState("LIT");
+  const surChambre = modeChambre || cible === "CHAMBRE";
 
-  const [voiceLang, setVoiceLang] = useState(() => getSetting("voice.lang"));
+  const [voiceLang, setVoiceLang] = useVoiceLang();
   const voice = useVoiceGuide(voiceLang);
   const voiceRef = useRef(voice);
   useEffect(() => { voiceRef.current = voice; }, [voice]);
@@ -113,22 +127,25 @@ export default function DistributionChambre() {
 
   const nbPoses = poses.reduce((s, p) => s + p.nb, 0);
 
+  const nbLitsPoses = poses.filter((p) => p.litId !== "CHAMBRE").length;
+
+  const terminer = useCallback(() => {
+    setConfirmerFin(false);
+    setResume({ codeChambre: chambre.codeChambre, nbLinges: nbPoses, nbLits: nbLitsPoses, litsEquipes: poses });
+    setEtape("RESUME");
+    setLitActif(null);
+    voice.sayDistributionTerminee(chambre.codeChambre, nbPoses, nbLitsPoses);
+  }, [chambre, nbPoses, nbLitsPoses, poses, voice]);
+
+  // Écran de process : la fin de distribution se fait directement, sans fenêtre de confirmation.
   const demanderFin = useCallback(() => {
     if (poses.length === 0) {
       voice.sayAucunLingeDistribue();
       toast.warning(t("distribution_chambre.no_linen_distributed_title"), { description: t("distribution_chambre.no_linen_distributed_text") });
       return;
     }
-    setConfirmerFin(true);
-  }, [poses, t, voice]);
-
-  const terminer = useCallback(() => {
-    setConfirmerFin(false);
-    setResume({ codeChambre: chambre.codeChambre, nbLinges: nbPoses, nbLits: poses.length, litsEquipes: poses });
-    setEtape("RESUME");
-    setLitActif(null);
-    voice.sayDistributionTerminee(chambre.codeChambre, nbPoses, poses.length);
-  }, [chambre, nbPoses, poses, voice]);
+    terminer();
+  }, [poses, t, voice, terminer]);
 
   const handleChambre = useCallback(async (code) => {
     if (!agent) {
@@ -151,6 +168,8 @@ export default function DistributionChambre() {
       });
       setLitActif(null);
       setPoses([]);
+      // Chambre sans lit : seule la distribution sur la chambre est possible.
+      setCible((res.lits || []).length ? "LIT" : "CHAMBRE");
       setEtape("DISTRIBUER");
       const detail = modeChambreRef.current
         ? `${res.lingesDansChambre?.length || 0} ${t("distribution_chambre.in_room", "déjà dans la chambre")}`
@@ -187,7 +206,9 @@ export default function DistributionChambre() {
         recents: [linge.lingeId, ...(p.recents || [])].slice(0, 3),
         session: [...(p.session || []), linge.lingeId],
       } : p));
-      setPoses((p) => (p.length ? p.map((x) => ({ ...x, nb: x.nb + 1 })) : [{ litId: "CHAMBRE", codeLit: c.codeChambre, nb: 1 }]));
+      setPoses((p) => (p.some((x) => x.litId === "CHAMBRE")
+        ? p.map((x) => (x.litId === "CHAMBRE" ? { ...x, nb: x.nb + 1 } : x))
+        : [...p, { litId: "CHAMBRE", codeLit: c.codeChambre, nb: 1 }]));
       setScanStatus({ success: { message: t("distribution_chambre.linen_in_room", "Linge déposé dans la chambre"), detail: res.codeBarre || code } });
       setTimeout(() => setScanStatus(null), 1500);
       if (c.disponibles.filter((l) => l.lingeId !== linge.lingeId).length === 0) voice.sayTousLingesPoses();
@@ -323,11 +344,23 @@ export default function DistributionChambre() {
         demanderFin();
         return;
       }
+      // Un lit scanné devient le lit actif (comme un clic sur sa ligne), même depuis « Sur la chambre ».
+      const litScanne = !modeRetrait && !modeChambre ? trouverLitParCode(chambreRef.current?.lits, c) : null;
+      if (litScanne) {
+        setCible("LIT");
+        if (litRef.current?.litId !== litScanne.litId) {
+          setLitActif(litScanne);
+          voice.sayLitDistribution(litScanne.codeLit, litScanne.estInfecte);
+        }
+        setScanStatus({ success: { message: `${t("distribution_chambre.bed", "Lit")} ${litScanne.codeLit}`, detail: t("distribution_chambre.scan_linens", "Scannez les linges à poser") } });
+        setTimeout(() => setScanStatus(null), 1500);
+        return;
+      }
       if (modeRetrait) await retirer(c);
-      else if (modeChambre) await handleScanLingeChambre(c);
+      else if (surChambre) await handleScanLingeChambre(c);
       else await handleScanLinge(c);
     }
-  }, [etape, loading, modeChambre, modeRetrait, handleChambre, handleScanLinge, handleScanLingeChambre, demanderFin, retirer]);
+  }, [etape, loading, modeChambre, surChambre, modeRetrait, handleChambre, handleScanLinge, handleScanLingeChambre, demanderFin, retirer, voice, t]);
 
   const viderSession = useCallback(() => {
     setConfirmerReset(false);
@@ -339,12 +372,25 @@ export default function DistributionChambre() {
     setScanVal("");
     setScanStatus(null);
     setModeRetrait(false);
+    setCible("LIT");
     setTimeout(() => scanInputRef.current?.focus(), 200);
   }, []);
 
   const demanderReset = () => (etape === "DISTRIBUER" && nbPoses > 0 ? setConfirmerReset(true) : viderSession());
 
+  const choisirCible = (c) => {
+    setCible(c);
+    if (c === "CHAMBRE") setLitActif(null);
+    setScanStatus({
+      success: c === "CHAMBRE"
+        ? { message: t("distribution_chambre.on_room", "Linges de la chambre"), detail: t("distribution_chambre.scan_room_linens", "Scannez les linges posés sans lit (rideaux, couvertures…)") }
+        : { message: t("distribution_chambre.on_bed_choice", "Sur un lit"), detail: t("distribution_chambre.select_bed_first_text", "Choisissez ou scannez un lit") },
+    });
+    setTimeout(() => setScanStatus(null), 1800);
+  };
+
   const choisirLit = (lit) => {
+    setCible("LIT");
     const dejaActif = litActif?.litId === lit.litId;
     setLitActif(dejaActif ? null : lit);
     if (!dejaActif) voice.sayLitDistribution(lit.codeLit, lit.estInfecte);
@@ -368,7 +414,9 @@ export default function DistributionChambre() {
   const faites = [
     Boolean(agent),
     Boolean(chambre),
-    Boolean(chambre) && (modeChambre ? (chambre.disponibles || []).length === 0 && nbPoses > 0 : lits.length > 0 && litsEquipes === lits.length),
+    Boolean(chambre) && (modeChambre || lits.length === 0
+      ? (chambre.disponibles || []).length === 0 && nbPoses > 0
+      : litsEquipes === lits.length),
     isCloturee,
   ];
 
@@ -421,7 +469,8 @@ export default function DistributionChambre() {
   const chipsPoste = chambre ? (
     <>
       <PastilleEtat tone="info">{t("distribution_chambre.room", "Chambre")} {chambre.codeChambre}</PastilleEtat>
-      {!modeChambre && litActif && <PastilleEtat tone="ok">{t("distribution_chambre.bed", "Lit")} {litActif.codeLit}</PastilleEtat>}
+      {!surChambre && litActif && <PastilleEtat tone="ok">{t("distribution_chambre.bed", "Lit")} {litActif.codeLit}</PastilleEtat>}
+      {!modeChambre && surChambre && <PastilleEtat tone="ok">{t("distribution_chambre.on_room", "Linges de la chambre")}</PastilleEtat>}
       {modeRetrait && <PastilleEtat tone="danger">{t("distribution_chambre.remove_linen", "Retrait")}</PastilleEtat>}
     </>
   ) : null;
@@ -482,11 +531,34 @@ export default function DistributionChambre() {
               scanStatus={scanStatus}
             />
 
+            {etape === "DISTRIBUER" && chambre && !modeChambre && (
+              <div className="rc-card" style={{ display: "flex", gap: 10, flexWrap: "wrap", padding: 12 }} role="group" aria-label={t("distribution_chambre.target", "Où distribuer ?")}>
+                <button
+                  type="button"
+                  className={`rc-btn rc-btn--lg ${!surChambre ? "rc-btn--primary" : ""}`}
+                  onClick={() => choisirCible("LIT")}
+                  disabled={lits.length === 0}
+                  title={lits.length === 0 ? t("distribution_chambre.no_bed", "Cette chambre n'a aucun lit") : undefined}
+                  aria-pressed={!surChambre}
+                >
+                  <BedDouble size={16} /> {t("distribution_chambre.on_bed_choice", "Sur un lit")}
+                </button>
+                <button
+                  type="button"
+                  className={`rc-btn rc-btn--lg ${surChambre ? "rc-btn--primary" : ""}`}
+                  onClick={() => choisirCible("CHAMBRE")}
+                  aria-pressed={surChambre}
+                >
+                  <DoorOpen size={16} /> {t("distribution_chambre.on_room", "Linges de la chambre")}
+                </button>
+              </div>
+            )}
+
             {etape === "DISTRIBUER" && chambre && (
-              modeChambre ? (
+              surChambre ? (
                 <section className="rc-card">
                   <div className="rc-card__head">
-                    <h3 className="rc-card__title"><DoorOpen size={15} /> {t("distribution_chambre.in_room_title", "Déjà dans la chambre")}</h3>
+                    <h3 className="rc-card__title"><DoorOpen size={15} /> {modeChambre ? t("distribution_chambre.in_room_title", "Déjà dans la chambre") : t("distribution_chambre.distributed_on_room", "Distribués sur la chambre")}</h3>
                     <span className="rc-count">{(chambre.dansChambre || []).length}</span>
                   </div>
                   {(chambre.dansChambre || []).length === 0 ? (
@@ -509,7 +581,7 @@ export default function DistributionChambre() {
                     <span className="rc-count">{lits.length}</span>
                   </div>
                   <div className="rc-card__body">
-                    <GroupesLignes groupes={groupesLits} rendu={ligneLit} videMessage={t("distribution_chambre.all_equipped", "Tous les lits sont équipés")} />
+                    <GroupesLignes groupes={groupesLits} rendu={ligneLit} videMessage={lits.length === 0 ? t("distribution_chambre.no_bed", "Cette chambre n'a aucun lit") : t("distribution_chambre.all_equipped", "Tous les lits sont équipés")} />
                     {litCourant && (litCourant.lingesPoses || []).length > 0 && (
                       <div className="cl-sub">
                         <div className="cl-sub__title"><BedDouble size={14} /> {t("distribution_chambre.on_bed", "Sur le lit {{code}}", { code: litCourant.codeLit })}</div>
@@ -521,7 +593,7 @@ export default function DistributionChambre() {
               )
             )}
 
-            {etape === "DISTRIBUER" && chambre && !modeChambre && lingesPosesChambre.length > 0 && (
+            {etape === "DISTRIBUER" && chambre && !surChambre && lingesPosesChambre.length > 0 && (
               <section className="rc-card">
                 <div className="rc-card__head">
                   <h3 className="rc-card__title"><Shirt size={15} /> {t("distribution_chambre.room_state", "État de la chambre")}</h3>
@@ -546,6 +618,7 @@ export default function DistributionChambre() {
                     : [
                       { label: t("distribution_chambre.beds_done", "Lits équipés"), value: `${litsEquipes}/${lits.length}` },
                       { label: t("distribution_chambre.empty_beds", "Lits vides"), value: lits.length - litsEquipes },
+                      { label: t("distribution_chambre.distributed_on_room", "Sur la chambre"), value: chambre.dansChambre?.length || 0 },
                     ]),
                   { label: t("distribution_chambre.available", "Disponibles"), value: chambre.disponibles?.length || 0 },
                 ]}
@@ -576,7 +649,7 @@ export default function DistributionChambre() {
           ]}
           classements={modeChambre ? [] : [{
             title: t("distribution_chambre.bed"),
-            items: poses.map((p) => ({ label: p.codeLit, value: p.nb })),
+            items: poses.map((p) => ({ label: p.litId === "CHAMBRE" ? t("distribution_chambre.room", "Chambre") : p.codeLit, value: p.nb })),
           }]}
         />
       )}
@@ -587,7 +660,7 @@ export default function DistributionChambre() {
         title={t("distribution_chambre.finish_distribution_title")}
         message={modeChambre
           ? t("distribution_chambre.finish_room_text", { count: nbPoses, code: chambre?.codeChambre })
-          : t("distribution_chambre.finish_distribution_text", { count: nbPoses, beds: poses.length })}
+          : t("distribution_chambre.finish_distribution_text", { count: nbPoses, beds: nbLitsPoses })}
         confirmLabel={t("distribution_chambre.yes_finish")}
         cancelLabel={t("common.cancel")}
         onConfirm={terminer}

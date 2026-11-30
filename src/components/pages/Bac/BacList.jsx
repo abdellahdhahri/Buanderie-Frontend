@@ -58,6 +58,9 @@ const COLUMNS_DEFAULT = [
 
 const fmtDate = (v) => (v ? new Date(v).toLocaleDateString() : "—");
 
+// Onglet « Bacs de tri » masqué pour le moment : passer à true pour le réafficher.
+const AFFICHER_BACS_TRI = false;
+
 export default function BacList() {
   const { t } = useTranslation();
   const navigate = useNavigate();
@@ -411,7 +414,7 @@ export default function BacList() {
           onImporte={handleRefresh}
         />
       )}
-      {viewMode === "list" && (
+      {viewMode === "list" && AFFICHER_BACS_TRI && (
         <Tabs
           value={onglet}
           onChange={changerOnglet}
@@ -569,7 +572,6 @@ export default function BacList() {
               <InfoList items={[
                 selected.designation && { label: t("machines.designation", "Désignation"), value: selected.designation },
                 selected.sourceDonnee === "EXTERNE" && { label: t("machines.source", "Source"), value: "CUBIX" },
-                selected.idExterne && { label: t("machines.external_id", "ID externe"), value: selected.idExterne },
               ].filter(Boolean)} />
             </DetailCard>
           )}

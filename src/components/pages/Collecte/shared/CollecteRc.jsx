@@ -1,6 +1,7 @@
 import React, { useState } from "react";
 import { Check, ChevronDown, RotateCcw, ScanLine, UserCheck, Biohazard } from "lucide-react";
 import ScanInput from "../../../utils/shared/ScanInput";
+import { estAgentSession } from "../../../../services/agentService";
 import { ScanStatus } from "./ScanStatus";
 import "../../Reception/Reception.css";
 import "../CollecteChambre.css";
@@ -18,7 +19,7 @@ export function ToolbarCollecte({ agent, chips, extra, onReset, resetLabel = "RÃ
     <div className="rc-toolbar">
       <div className="rc-head__right">
         {chips}
-        {agent && (
+        {agent && !estAgentSession(agent) && (
           <div className="rc-agent">
             <span className="rc-agent__avatar">{initiales(nom)}</span>
             <span className="rc-agent__text">

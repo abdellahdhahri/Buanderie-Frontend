@@ -1,8 +1,8 @@
 import React from "react";
 import { useTranslation } from "react-i18next";
-import { ClipboardX, X, Weight, Repeat, Tag, Building2, FileText } from "lucide-react";
+import { X, Weight, Repeat, Tag, Building2, FileText } from "lucide-react";
 import { ATTRIBUTS_INCOMPLETS } from "../../../../services/analyseService";
-import { DetailAlert, Tabs, Button } from "../../../kit";
+import { Tabs, Button } from "../../../kit";
 
 export const ATTRIBUT_META = {
   POIDS: { fr: "Poids", Icon: Weight },
@@ -31,10 +31,7 @@ export function LingeIncompletsBanner({ resume, attribut, onAttributChange, onQu
   ];
   return (
     <div className="filter-panel-section">
-      <DetailAlert icon={<ClipboardX size={20} />} title={`${t("linge.incomplets.title", "Linges incomplets")}${totalTous != null ? ` · ${totalTous}` : ""}`}>
-        <p>{t("linge.incomplets.subtitle", "Linges actifs dont au moins une information obligatoire manque. Corrigez-les avec « Modifier ».")}</p>
-      </DetailAlert>
-      <div className="kit-toolbar" style={{ marginTop: 12, marginBottom: 0 }}>
+      <div className="kit-toolbar" style={{ marginBottom: 0 }}>
         <Tabs items={onglets} value={attribut} onChange={onAttributChange} />
         <Button variant="secondary" icon={<X size={16} />} onClick={onQuit}>{t("linge.incomplets.quit", "Voir tous les linges")}</Button>
       </div>

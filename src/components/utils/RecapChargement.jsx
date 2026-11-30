@@ -6,11 +6,12 @@ import { CarteCycle } from "../pages/Lavage/AtelierParts";
 import ProduitsUtilises from "../pages/Lavage/ProduitsUtilises";
 import { machineBloquee } from "../../services/reclamationMachineService";
 import GroupeLavageBadge from "./shared/GroupeLavageBadge";
+import { Draggable, DropZone } from "./shared/DragDrop";
 
 export default function RecapChargement() {
   const { t } = useTranslation();
   const {
-    machine, lotsSelectionnes, retirerLot,
+    machine, lotsSelectionnes, retirerLot, scannerLot,
     poidsTotal, pctCharge, etapeBlanc, cycleId, cycleInfo,
     demarrerLavage, terminerLavage, loading,
   } = useLavage();
@@ -21,7 +22,16 @@ export default function RecapChargement() {
   const programmesDifferents = new Set(lotsSelectionnes.map((ls) => ls.scanInfo?.programmeId ?? ls.scanInfo?.programmeRecommande ?? null)).size > 1;
 
   return (
-    <aside className="lv-recap" aria-label={t("recap_chargement.title", "Chargement machine")}>
+    <DropZone
+      as="aside"
+      id="lavage-chargement"
+      accepts={["bac"]}
+      disabled={etapeBlanc !== "LOTS"}
+      onDrop={(lot) => scannerLot(lot.codeLot, poidsTotal)}
+      label={t("recap_chargement.drop_here", "Déposer ici pour charger la machine")}
+      className="lv-recap"
+      aria-label={t("recap_chargement.title", "Chargement machine")}
+    >
       <header className="lv-recap__head">
         <h3><WashingMachine size={16} /> {t("recap_chargement.title", "Chargement machine")}</h3>
         <span className="lv-count">{lotsSelectionnes.length}</span>
@@ -60,11 +70,19 @@ export default function RecapChargement() {
       ) : (
         <ul className="lv-recap__list">
           {lotsSelectionnes.map(({ lot, scanInfo }) => (
-            <li key={lot.codeLot}>
+            <Draggable
+              as="li"
+              key={lot.codeLot}
+              type="bac-charge"
+              data={lot}
+              disabled={etapeBlanc !== "LOTS"}
+              poigneeLabel={t("recap_chargement.drag_out", "Glisser hors du chargement pour retirer")}
+              apercu={<span className="dd-chip is-retrait"><X size={14} /> {lot.codeLot}</span>}
+            >
               <div>
                 <strong>{lot.codeLot} <GroupeLavageBadge groupe={scanInfo?.groupeLavage || lot.groupeLavage} /></strong>
                 <small>
-                  {t(`categories.${lot.categorie}`, lot.categorie || "—")} · {lot.poidsActuel?.toFixed(1) || 0} kg
+                  {lot.poidsActuel?.toFixed(1) || 0} kg
                   {scanInfo?.programmeRecommande && ` · ${scanInfo.programmeRecommande}`}
                 </small>
               </div>
@@ -79,7 +97,7 @@ export default function RecapChargement() {
                   <X size={15} />
                 </button>
               )}
-            </li>
+            </Draggable>
           ))}
         </ul>
       )}
@@ -134,6 +152,6 @@ export default function RecapChargement() {
           </button>
         )}
       </div>
-    </aside>
+    </DropZone>
   );
 }

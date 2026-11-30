@@ -1,7 +1,7 @@
 // pages/Distribution/DistributionUniforme.js
 import React, { useState, useRef, useCallback, useEffect } from "react";
 import { useTranslation } from "react-i18next";
-import { BarChart3, Check, Flag, Plus, Undo2 } from "lucide-react";
+import { BarChart3, Check, Flag, Plus, TriangleAlert, Undo2 } from "lucide-react";
 import {
   getAgentFromStorage,
   isAgentConnected,
@@ -14,16 +14,20 @@ import Swal from "../../kit/dialogueApi";
 import "../Linge/WorkflowList.css";
 import { QuickStats } from "../../kit";
 import {
-  ToolbarCollecte, EtapesCollecte, AccueilSansAgent, PosteScan, PastilleEtat,
+  ToolbarCollecte, EtapesCollecte, PosteScan, PastilleEtat,
   LigneCollecte, BoutonIcone, BilanCollecte, nomAgentCollecte,
 } from "../Collecte/shared/CollecteRc";
 import { getCategorieMeta } from "../../../constants/categoriesLinge";
 import MuteButton from "../../utils/MuteButton";
-import { useVoiceGuide } from "../../../hooks/useVoiceGuide";
-import { getSetting } from "../../../utils/appSettings";
+import { useVoiceGuide, useVoiceLang } from "../../../hooks/useVoiceGuide";
 
 // ─── COMPOSANT PRINCIPAL ──────────────────────────────────────────────────
-export default function DistributionUniforme() {
+/**
+ * Distribution des uniformes au personnel (onglet « Remise uniformes » de l'écran de remise).
+ * - agentExterne : agent déjà identifié sur l'écran de remise (sinon : agent de la session, ou scan de son badge)
+ * - entete : contenu affiché en tête de l'écran (onglets de la remise)
+ */
+export default function DistributionUniforme({ agentExterne = null, entete = null }) {
   const { t } = useTranslation();
 
   const [etape, setEtape] = useState("PERSONNEL");
@@ -42,7 +46,7 @@ export default function DistributionUniforme() {
   const scanInputRef = useRef(null);
 
   // Assistant vocal
-  const [voiceLang, setVoiceLang] = useState(() => getSetting("voice.lang"));
+  const [voiceLang, setVoiceLang] = useVoiceLang();
   const voice = useVoiceGuide(voiceLang);
   const voiceRef = useRef(voice);
   useEffect(() => { voiceRef.current = voice; }, [voice]);
@@ -53,8 +57,7 @@ export default function DistributionUniforme() {
 
   // ✅ Récupérer l'agent depuis localStorage (clé 'auth')
   useEffect(() => {
-    console.log("🔍 Recherche de l'agent dans le stockage...");
-    const agentData = getAgentFromStorage();
+    const agentData = agentExterne || getAgentFromStorage();
     
     if (agentData) {
       console.log("✅ Agent trouvé:", agentData);
@@ -71,15 +74,11 @@ export default function DistributionUniforme() {
       setTimeout(() => setScanStatus(null), 2000);
       setTimeout(() => voiceRef.current.sayBienvenueDistributionUniforme(agentData.nomPrenom || agentData.nom || ""), 600);
     } else {
-      console.warn("⚠️ Aucun agent trouvé dans le stockage");
       setEtape("PERSONNEL");
-      setScanStatus({
-        loading: false,
-        success: null,
-        error: t('distribution_uniforme.no_agent_connected')
-      });
+      setScanStatus(null);
     }
-  }, [t]);
+    // L'agent externe n'est lu qu'à l'ouverture de l'onglet
+  }, [t]); // eslint-disable-line react-hooks/exhaustive-deps
 
   // ─── Focus permanent ──────────────────────────────────────────────────
   useEffect(() => {
@@ -258,10 +257,36 @@ export default function DistributionUniforme() {
     });
   }, [t, voice]);
 
+  // ─── Identification de l'agent par son badge (aucun agent connecté) ────
+  const handleAgent = useCallback(async (code) => {
+    setLoading(true);
+    setScanStatus({ loading: true, code });
+    try {
+      const ag = await fetchAgentByCode(code.trim());
+      setAgent(ag);
+      setScanStatus({
+        loading: false,
+        success: { message: `👤 ${t('distribution_uniforme.agent')} ${ag.nom}`, detail: ag.codeBarre || ag.matricule },
+        error: null,
+      });
+      setTimeout(() => setScanStatus(null), 2000);
+      voice.sayBienvenueDistributionUniforme(ag.nomPrenom || ag.nom || "");
+    } catch (e) {
+      setScanStatus({ loading: false, success: null, error: e.message });
+    } finally {
+      setLoading(false);
+    }
+  }, [t, voice]);
+
   // ─── Gestion scan ──────────────────────────────────────────────────────
   const handleScan = useCallback(async code => {
     if (!code || loading) return;
     setScanVal("");
+
+    if (!agent) {
+      await handleAgent(code);
+      return;
+    }
 
     console.log("🔍 Scan reçu:", code, "Étape:", etape);
 
@@ -286,7 +311,7 @@ export default function DistributionUniforme() {
       console.log("👕 Distribution de l'uniforme:", code);
       await handleScanUniforme(code);
     }
-  }, [etape, loading, handlePersonnel, handleScanUniforme, cloturerDistribution]);
+  }, [agent, etape, loading, handleAgent, handlePersonnel, handleScanUniforme, cloturerDistribution]);
 
   // ─── Reset ──────────────────────────────────────────────────────────────
   const reset = useCallback(async () => {
@@ -382,6 +407,7 @@ export default function DistributionUniforme() {
 
   return (
     <div className="collecte-container cr-page rc cc">
+      {entete}
       <ToolbarCollecte
         agent={agent}
         extra={extraToolbar}
@@ -391,13 +417,17 @@ export default function DistributionUniforme() {
       <EtapesCollecte etapes={etapes} faites={faites} label={t("distribution_uniforme.steps", "Étapes de la distribution")} />
 
       {!agent ? (
-        <AccueilSansAgent
-          eyebrow={t("distribution_uniforme.title")}
-          titre={t("distribution_uniforme.no_agent_connected")}
+        <PosteScan
+          titre={t("distribution_uniforme.title")}
+          infecte
+          alerte={<div className="cc-alert"><TriangleAlert size={18} /><span>{t("distribution_uniforme.scan_agent_badge", "Scannez votre badge agent pour commencer la distribution.")}</span></div>}
           scanInputRef={scanInputRef}
           value={scanVal}
           onChange={setScanVal}
           onSubmit={handleScan}
+          borderColor="#e03131"
+          disabled={loading}
+          scanStatus={scanStatus}
         />
       ) : isCloturee && resume ? (
         <section className="rc-card rc-ticket">

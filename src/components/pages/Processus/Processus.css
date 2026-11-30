@@ -1,16 +1,17 @@
 .prc { min-height: 100%; display: flex; flex-direction: column; align-items: center; gap: 26px; padding: 24px 16px 44px; background: radial-gradient(1100px 420px at 50% -10%, rgba(168, 85, 247, .09), transparent 70%), radial-gradient(700px 360px at 90% 100%, rgba(43, 184, 154, .08), transparent 70%); }
 
-.prc-scan { width: min(560px, 100%); display: flex; flex-direction: column; align-items: stretch; gap: 8px; margin: 0 auto; }
-.prc-scan__label { display: flex; align-items: center; justify-content: center; gap: 8px; font-size: .85rem; font-weight: 700; color: var(--cr-text, #0f172a); }
-.prc-scan__status { min-height: 22px; display: flex; align-items: center; justify-content: center; gap: 6px; font-size: .86rem; font-weight: 600; }
-.prc-scan__status.is-erreur { color: #b91c1c; }
-.prc-scan__status.is-warn { color: #b45309; }
-.prc-scan__status.is-ok { color: #047857; }
 
 .prc-msg { display: flex; align-items: center; gap: 8px; padding: 14px 18px; color: #64748b; }
 .prc-msg.is-error { color: #b91c1c; background: #fef2f2; border: 1px solid #fecaca; border-radius: 10px; }
 
-.prc-board { position: relative; max-width: 100%; flex-shrink: 0; }
+.prc-echelle { position: relative; flex-shrink: 0; }
+.prc-board { position: absolute; top: 0; transform-origin: top left; }
+.prc-zone-tag { position: absolute; z-index: 4; transform: translateX(-50%); display: inline-flex; align-items: center; gap: 6px; padding: 3px 12px; border-radius: 999px; font-size: .72rem; font-weight: 800; letter-spacing: .12em; text-transform: uppercase; white-space: nowrap; pointer-events: none; }
+.prc-zone-tag::before { content: ""; width: 8px; height: 8px; border-radius: 50%; background: currentColor; }
+.prc-zone-tag.is-sale { color: #c9245c; background: #fdf2f6; border: 1px solid #f9a8c4; }
+.prc-zone-tag.is-propre { color: #1e8a75; background: #ecfdf8; border: 1px solid #7ee8d3; }
+.dark .prc-zone-tag.is-sale { background: rgba(201, 36, 92, .15); border-color: rgba(201, 36, 92, .45); color: #f9a8c4; }
+.dark .prc-zone-tag.is-propre { background: rgba(43, 184, 154, .15); border-color: rgba(43, 184, 154, .45); color: #7ee8d3; }
 .prc-zone { position: absolute; border-radius: 26px; background: linear-gradient(180deg, rgba(243, 232, 255, .75), rgba(250, 245, 255, .35)); border: 1.5px dashed rgba(168, 85, 247, .45); box-shadow: inset 0 0 40px rgba(168, 85, 247, .06); display: flex; justify-content: center; padding-top: 8px; pointer-events: none; }
 .prc-zone span { align-self: flex-start; padding: 4px 16px; border-radius: 999px; background: #fff; border: 1px solid #e9d5ff; font-weight: 800; font-size: .78rem; letter-spacing: .18em; text-transform: uppercase; color: #7c3aed; }
 .prc-links { position: absolute; inset: 0; pointer-events: none; z-index: 3; overflow: visible; }
@@ -31,10 +32,14 @@
 .prc-step.is-sale .prc-step__num { color: #c9245c; }
 .prc-step.is-propre { background: linear-gradient(180deg, #7ee8d3 0%, #4dd4b8 50%, #2bb89a 100%); box-shadow: 0 6px 0 #1e8a75, 0 12px 22px rgba(43, 184, 154, .38), inset 0 2px 4px rgba(255, 255, 255, .4); }
 .prc-step.is-propre .prc-step__num { color: #1e8a75; }
+/* Coloration « par étape » : couleurs passées en variables CSS par le composant */
+.prc-step.is-couleur { background: linear-gradient(180deg, var(--c-clair) 0%, var(--c-base) 50%, var(--c-fonce) 100%); box-shadow: 0 6px 0 var(--c-ombre), 0 12px 22px var(--c-glow), inset 0 2px 4px rgba(255, 255, 255, .4); }
 .prc-step:hover:not(.is-locked) { transform: translateY(-3px); filter: brightness(1.05) saturate(1.05); }
 .prc-step:active:not(.is-locked) { transform: translateY(4px); }
 .prc-step:focus-visible { outline: 3px solid #7c3aed; outline-offset: 3px; }
 .prc-step.is-locked { filter: grayscale(.85); opacity: .55; cursor: not-allowed; }
+/* Agent badge non habilité : grisé mais cliquable (un autre agent peut scanner son badge) */
+.prc-step.is-non-habilite:not(.is-locked) { filter: grayscale(.85); opacity: .55; }
 .prc-step.is-inactive .prc-step__label { text-decoration: line-through; text-decoration-thickness: 1px; }
 
 .prc-legend { display: flex; gap: 12px; flex-wrap: wrap; justify-content: center; font-size: .82rem; font-weight: 600; color: #475569; }
@@ -42,6 +47,14 @@
 .prc-legend i { width: 22px; height: 12px; border-radius: 6px; }
 .prc-legend i.is-sale { background: linear-gradient(180deg, #f9a8c4, #c9245c); }
 .prc-legend i.is-propre { background: linear-gradient(180deg, #7ee8d3, #2bb89a); }
+.prc-mode { display: inline-flex; padding: 3px; gap: 2px; border-radius: 999px; background: #fff; border: 1px solid #e2e8f0; box-shadow: 0 1px 2px rgba(15, 23, 42, .04); }
+.prc-mode button { display: inline-flex; align-items: center; gap: 8px; padding: 5px 14px; border: none; border-radius: 999px; background: transparent; font: inherit; color: #475569; cursor: pointer; transition: background .15s ease, color .15s ease; }
+.prc-mode button:hover:not(.is-on) { background: #f1f5f9; }
+.prc-mode button.is-on { background: #7c3aed; color: #fff; }
+.prc-mode i.is-arc { width: 22px; height: 12px; border-radius: 6px; background: linear-gradient(90deg, #f97316, #eab308, #22c55e, #3b82f6, #8b5cf6, #ec4899); }
+.dark .prc-mode { background: rgba(30, 41, 59, .9); border-color: #334155; }
+.dark .prc-mode button { color: #e2e8f0; }
+.dark .prc-mode button:hover:not(.is-on) { background: #334155; }
 
 @media (prefers-reduced-motion: reduce) { .prc-flow { animation: none; } }
-.dark .dark .prc-legend span, .dark .prc-zone span { background: rgba(30, 41, 59, .9); border-color: #334155; color: #e2e8f0; }
+.dark .prc-legend span, .dark .prc-zone span { background: rgba(30, 41, 59, .9); border-color: #334155; color: #e2e8f0; }

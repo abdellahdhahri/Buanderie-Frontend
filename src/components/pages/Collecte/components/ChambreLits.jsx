@@ -10,6 +10,12 @@ import "./ChambreLits.css";
 // ─── États visuels d'un lit ───────────────────────────────────────────────
 export const estActionInfecte = (action) => String(action || "").includes("INFECTE");
 
+/** Identifiant du pseudo-lit qui regroupe les linges posés sur la chambre (sans lit). */
+export const LIT_CHAMBRE = "CHAMBRE";
+
+/** Libellé d'un lit : « Lit 12 », ou « Linges de la chambre » pour le pseudo-lit. */
+export const nomLit = (lit) => (lit?.estChambre ? "Linges de la chambre" : `Lit ${lit?.codeLit ?? ""}`);
+
 export const LIT_TONES = {
   VIDE:     { main: "#94A3B8", soft: "#F1F5F9", label: "Vide" },
   A_FAIRE:  { main: "#7C3AED", soft: "#EDE9FE", label: "À collecter" },
@@ -175,7 +181,7 @@ export function LitTile({ lit, active, onClick }) {
       aria-pressed={active}
     >
       <span className="lit-line__dot" aria-hidden="true">{termine ? <Check size={12} strokeWidth={3.4} /> : null}</span>
-      <span className="lit-line__code">Lit {lit.codeLit}</span>
+      <span className="lit-line__code">{nomLit(lit)}</span>
       <span className="lit-line__state">
         {infecte && <Biohazard size={14} strokeWidth={2.4} />}
         {LIBELLES_ETAT_LIT[etat]}
@@ -309,14 +315,14 @@ export function LitDialog({
         style={{ "--tone": accent, "--lit-tone": tone.main, "--lit-soft": tone.soft }}
         onClick={(e) => e.stopPropagation()}
         role="dialog"
-        aria-label={`Lit ${lit.codeLit}`}
+        aria-label={nomLit(lit)}
       >
         <header className="lit-dialog__head">
           <div className="lit-dialog__bed"><BedDouble size={24} color={tone.main} strokeWidth={2} /></div>
           <div className="lit-dialog__title">
-            <span className="lit-dialog__eyebrow">{enSelection ? "Collecte du lit" : "Consultation"}</span>
+            <span className="lit-dialog__eyebrow">{enSelection ? (lit.estChambre ? "Collecte de la chambre" : "Collecte du lit") : "Consultation"}</span>
             <h3>
-              Lit {lit.codeLit}
+              {nomLit(lit)}
               <span className="lit-dialog__state">{tone.label}</span>
               {lit.estInfecte && !lit.statut && <span className="lit-dialog__flag"><Biohazard size={11} /> Infecté</span>}
             </h3>
@@ -339,7 +345,7 @@ export function LitDialog({
 
         <div className="lit-dialog__body">
           <div className="lit-dialog__section">
-            <span>Linges du lit</span>
+            <span>{lit.estChambre ? "Linges posés sans lit" : "Linges du lit"}</span>
             <em>{total}</em>
           </div>
           <div className="lit-dialog__grid">
@@ -384,7 +390,7 @@ export function LitDialog({
           </footer>
         ) : (
           <footer className="lit-dialog__foot is-readonly">
-            <span><CheckCheck size={16} /> Lit déjà traité — consultation seule</span>
+            <span><CheckCheck size={16} /> {lit.estChambre ? "Linges déjà traités" : "Lit déjà traité"} — consultation seule</span>
             <button type="button" className="lit-dialog__all" onMouseDown={keepScanFocus} onClick={onFermer}>Fermer</button>
           </footer>
         )}

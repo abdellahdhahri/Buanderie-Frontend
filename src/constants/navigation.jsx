@@ -51,12 +51,13 @@ export const NAV_ITEMS = [
         privilege: "LIG1201",
         icon: <IconSteps />,
       },
-      {
-        label: "Bacs de tri",
-        path: "/bacs-tri",
-        privilege: "LIG1201",
-        icon: <IconBundle />,
-      },
+      // Masqué pour le moment (la route /bacs-tri existe toujours).
+      // {
+      //   label: "Bacs de tri",
+      //   path: "/bacs-tri",
+      //   privilege: "LIG1201",
+      //   icon: <IconBundle />,
+      // },
       {
         label: "Machines",
         path: "/machine",
@@ -78,6 +79,12 @@ export const NAV_ITEMS = [
       {
         label: "Stock",
         path: "/arsenal",
+        privilege: "LIG1205",
+        icon: <IconShelves />,
+      },
+      {
+        label: "Étagères",
+        path: "/etageres",
         privilege: "LIG1205",
         icon: <IconShelves />,
       },
@@ -126,12 +133,13 @@ export const NAV_ITEMS = [
         privilege: "LIG1305",
         icon: <IconMonitoring />,
       },
-      {
-        label: "Inventaire",
-        path: "/inventaire",
-        privilege: "LIG1305",
-        icon: <IconInventory />,
-      },
+      // Masqué pour le moment (la route /inventaire existe toujours).
+      // {
+      //   label: "Inventaire",
+      //   path: "/inventaire",
+      //   privilege: "LIG1305",
+      //   icon: <IconInventory />,
+      // },
       {
         label: "Linges bloqués",
         path: "/linges-bloques",
@@ -141,6 +149,12 @@ export const NAV_ITEMS = [
       {
         label: "Linges",
         path: "/Linges",
+        privilege: "LIG02",
+        icon: <IconGarment />,
+      },
+      {
+        label: "Initialisation des linges",
+        path: "/linges/initialisation",
         privilege: "LIG02",
         icon: <IconGarment />,
       },
@@ -253,13 +267,15 @@ export const NAV_ITEMS = [
       {
         label: "Réclamations",
         path: "/Reclamations",
-        privilege: "LIG1403",
+        // Ouvert à tout le personnel : chacun ne voit que ses réclamations, l'administrateur voit tout
+        tousPersonnels: true,
         icon: <IconComplaint />,
       },
       {
         label: "Historique collectes",
         path: "/collecte",
-        privilege: "LIG1404",
+        // Ouvert à tout le personnel : chacun ne voit que ses collectes, l'administrateur voit tout
+        tousPersonnels: true,
         icon: <IconCollectHistory />,
       },
       {
@@ -313,9 +329,11 @@ export function filterNavByPrivileges(items, privileges = []) {
 
   return items
     .map((item) => {
-      if (!autorise(item)) return null;
-      if (!item.children) return item;
-      const children = item.children.filter(autorise);
+      if (!item.children) return autorise(item) || item.tousPersonnels ? item : null;
+      // Section sans droit : on garde seulement ses écrans ouverts à tout le personnel
+      const children = autorise(item)
+        ? item.children.filter((c) => autorise(c) || c.tousPersonnels)
+        : item.children.filter((c) => c.tousPersonnels);
       return children.length ? { ...item, children } : null;
     })
     .filter(Boolean);

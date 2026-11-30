@@ -328,7 +328,7 @@ export default function ChambreList() {
   };
 
   const TABLE_COLUMNS = {
-    code: { label: t("chambre.code"), sortable: true, render: (c) => <><strong>{c.code}</strong><BadgeImporte item={c} /><BadgeInactif item={c} /></> },
+    code: { label: t("chambre.code"), sortable: true, render: (c) => <><strong>{c.code}</strong><BadgeInactif item={c} /></> },
     codeBarre: { label: t("chambre.code_barre"), sortable: true, render: (c) => <Code>{c.codeBarre}</Code> },
     service: { label: t("chambre.service"), sortable: true, render: (c) => <Badge variant={c.serviceId ? "info" : "warning"}>{serviceNom(c.serviceId)}</Badge> },
     source: { label: t("machines.source", "Source"), sortable: true, render: (c) => searchValue(c, "source") || "—" },
@@ -366,7 +366,7 @@ export default function ChambreList() {
       label: t("chambre.code"),
       render: (l) => (
         <div>
-          <strong>{l.code || `LIT-${l.id}`}</strong><BadgeImporte item={l} /><BadgeInactif item={l} />
+          <strong>{l.code || `LIT-${l.id}`}</strong><BadgeInactif item={l} />
           <small style={{ display: "block", color: "var(--slate-500)" }}>{l.description || t("chambre.standard_bed")}{l.type ? ` · ${l.type}` : ""}</small>
         </div>
       ),

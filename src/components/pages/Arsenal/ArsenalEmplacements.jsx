@@ -118,11 +118,11 @@ export function ArsenalEmplacements({ arsenal, tous }) {
 
   const COLONNES = {
     numero: { label: t("arsenal.number", "N°"), align: "center", render: (emp) => <strong>{emp.numero ?? "—"}</strong> },
-    nom: { label: t("common.name"), render: (emp) => <>{emp.nom}<BadgeImporte item={emp} /><BadgeInactif item={emp} /></> },
+    nom: { label: t("common.name"), render: (emp) => <>{emp.nom}<BadgeInactif item={emp} /></> },
     codeBarre: { label: t("arsenal.barcode", "Code-barres"), align: "center", render: (emp) => <Code>{emp.codeBarre}</Code> },
     actions: {
       label: t("common.actions"), align: "center",
-      render: (emp) => (emp.source === "EXTERNE" ? <Badge variant="secondary">{t("integration.imported", "Importé")}</Badge> : (
+      render: (emp) => (emp.source === "EXTERNE" ? "—" : (
         <RowActions>
           <RowButton icon={Pencil} title={t("common.edit")} onClick={() => ouvrir(emp)} />
           {emp.actif !== false && <RowButton icon={Ban} tone="danger" title={t("arsenal.disable", "Désactiver")} onClick={() => desactiver(emp)} />}

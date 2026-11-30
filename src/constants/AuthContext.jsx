@@ -1,6 +1,7 @@
 import React, { createContext, useContext, useState, useEffect, useCallback } from "react";
 import { toast } from "sonner";
-import { appelerLogout, effacerSession } from "../services/sessionGuard";
+import { appelerLogout, effacerSession, lireToken } from "../services/sessionGuard";
+import { messageBadgeLisible } from "../services/messagesBadge";
 
 const AuthContext = createContext(null);
 
@@ -91,20 +92,33 @@ export function AuthProvider({ children }) {
     }
   };
 
-  const loginWithBadge = async (codeBarre) => {
+  /**
+   * Connexion par badge. etapeId = id interne de l'étape de l'écran (liste des étapes de l'application) :
+   * le serveur refuse si l'agent n'y est pas habilité. La session précédente n'est fermée qu'en cas de succès.
+   */
+  const loginWithBadge = async (codeBarre, etapeId = null, etapeNom = null) => {
     try {
-      const response = await fetch(
-        `${API_URL}/api/auth/login/badge?codeBarre=${encodeURIComponent(codeBarre)}`,
-        { method: "POST" }
-      );
+      const ancienToken = lireToken();
+      const params = new URLSearchParams({ codeBarre });
+      if (etapeId != null) params.set("etapeId", String(etapeId));
+      let response;
+      try {
+        response = await fetch(`${API_URL}/api/auth/login/badge?${params}`, { method: "POST" });
+      } catch (err) {
+        console.warn("Connexion badge : serveur injoignable", err);
+        throw new Error(messageBadgeLisible(err?.message, { etapeNom }), { cause: err });
+      }
 
       if (!response.ok) {
-        let message = "Badge invalide";
+        const texte = await response.text().catch(() => "");
+        let message = texte.trim();
         try {
-          const errorData = await response.json();
-          message = errorData.message || errorData.error || message;
-        } catch {}
-        throw new Error(message);
+          const errorData = JSON.parse(texte);
+          message = errorData.message || errorData.error || errorData.detail || "";
+        } catch { /* réponse non JSON : texte brut */ }
+        // Détail technique pour le support, message clair pour l'agent
+        console.warn(`Connexion badge refusée (HTTP ${response.status}) :`, message);
+        throw new Error(messageBadgeLisible(message, { status: response.status, etapeNom }));
       }
 
       const loginResponse = await response.json();
@@ -113,18 +127,31 @@ export function AuthProvider({ children }) {
         throw new Error("Le serveur n'a pas retourné de JWT");
       }
 
+      const codeBadge = loginResponse.codeBarre || loginResponse.user?.codeBarre || codeBarre;
+      // Étapes habilitées de l'agent : remplacent la liste de la connexion par login/mot de passe
+      const etapes = Array.isArray(loginResponse.etapes) ? loginResponse.etapes : [];
+      const user = loginResponse.user || null;
       const authData = {
         token: loginResponse.token,
         login: loginResponse.login || "Utilisateur badge",
-        admin: loginResponse.administrateur === true,
+        admin: loginResponse.administrateur === true || loginResponse.admin === true,
         privileges: Array.isArray(loginResponse.privileges) ? loginResponse.privileges : [],
-        etapes: Array.isArray(loginResponse.etapes) ? loginResponse.etapes : [],
-        codeBarre: loginResponse.codeBarre || loginResponse.user?.codeBarre || null,
-        agent: loginResponse.user || null
+        etapes,
+        codeBarre: codeBadge,
+        // Les écrans envoient agent.matricule (ou codeBarre) comme matriculeAgent
+        agent: user ? { ...user, codeBarre: user.codeBarre || codeBadge, matricule: user.matricule || user.codeBarre || codeBadge } : null,
+        mode: "badge",
+        etapeId: etapeId ?? null,
+        etape: etapeId != null ? etapes.find((e) => String(e.id) === String(etapeId)) || { id: etapeId } : null
       };
 
-      await refuserSansDroit(authData.token, authData.admin || authData.privileges.some((p) => p === "ADMIN" || p === "ALL"), authData.privileges);
+      // Badge sur une étape : le serveur a déjà validé l'habilitation, aucun contrôle de privilèges LIG.
+      // Badge sans étape (page d'administration /auth) : contrôle habituel des privilèges.
+      if (etapeId == null) {
+        await refuserSansDroit(authData.token, authData.admin || authData.privileges.some((p) => p === "ADMIN" || p === "ALL"), authData.privileges);
+      }
 
+      if (ancienToken && ancienToken !== authData.token) appelerLogout(ancienToken);
       localStorage.setItem("auth", JSON.stringify(authData));
       setAuth(authData);
       window.dispatchEvent(new Event("authChanged"));
@@ -165,8 +192,11 @@ export function AuthProvider({ children }) {
   const verifierHabilitation = useCallback((action) => {
     const etape = ETAPES_ACTIONS[action];
     if (!etape || !auth || auth.admin === true) return true;
-    if (!Array.isArray(auth.etapes) || auth.etapes.length === 0) return true;
-    if (auth.etapes.some((e) => e.categorie === etape.categorie)) return true;
+    const badge = auth.mode === "badge";
+    if (!Array.isArray(auth.etapes) || (auth.etapes.length === 0 && !badge)) return true;
+    // Badge : étapes {id, nom, code} ; login/mot de passe : étapes avec categorie
+    const code = action.toUpperCase();
+    if (auth.etapes.some((e) => e.categorie === etape.categorie || String(e.code ?? "").toUpperCase() === code)) return true;
     toast.warning(`Vous n'êtes pas habilité pour l'étape ${etape.nom}`);
     return false;
   }, [auth]);

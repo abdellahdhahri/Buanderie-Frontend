@@ -1,6 +1,17 @@
 {
-  "groupe_lavage": {"label": "Groupe", "BLANC": "Blanc", "COULEUR": "Couleur", "libre": "Libre", "aucun": "Aucun", "programme_groupe": "Programme du groupe"},
-  "origine_programme": {"GROUPE": "Programme du groupe", "DEFAUT": "Programme par défaut", "CATEGORIE": "Programme de catégorie"},
+  "groupe_lavage": {
+    "label": "Groupe",
+    "BLANC": "Blanc",
+    "COULEUR": "Couleur",
+    "libre": "Libre",
+    "aucun": "Aucun",
+    "programme_groupe": "Programme du groupe"
+  },
+  "origine_programme": {
+    "GROUPE": "Programme du groupe",
+    "DEFAUT": "Programme par défaut",
+    "CATEGORIE": "Programme de catégorie"
+  },
   "common": {
     "next": "Suivant",
     "previous": "Précédent",
@@ -139,7 +150,10 @@
     "Chargement (pesée)": "Chargement (pesée)",
     "Linges bloqués": "Linges bloqués",
     "Bacs de tri": "Bacs de tri",
-    "Lots infectés": "Lots infectés"
+    "Lots infectés": "Lots infectés",
+    "Vue d'ensemble": "Vue d'ensemble",
+    "Produits de nettoyage": "Produits de nettoyage",
+    "Affectation des agents": "Affectation des agents"
   },
   "nav": {
     "dashboard": "Tableau de bord",
@@ -295,7 +309,9 @@
     "cancel_linen": "Annuler",
     "cancel_confirm_title": "Annuler la remise de ce linge ?",
     "cancel_confirm_text": "Le linge {{code}} sera retiré de la remise et retrouvera son état précédent.",
-    "delivered_this_session": "Remis pendant cette séance"
+    "delivered_this_session": "Remis pendant cette séance",
+    "tab_linens": "Remise des linges",
+    "tab_uniforms": "Remise uniformes"
   },
   "linges": {
     "unassigned": "Non assigné",
@@ -591,6 +607,12 @@
     "empty_search_hint": "Essayez un autre code ou retirez le filtre de service."
   },
   "etapes": {
+    "reorder": "Réorganiser l'ordre",
+    "reorder_title": "Réorganiser l'ordre des étapes",
+    "reorder_hint": "Glissez les étapes par la poignée ou utilisez les flèches",
+    "drag_handle": "Glisser pour déplacer",
+    "move_up": "Monter",
+    "move_down": "Descendre",
     "title": "Gestion des Étapes",
     "subtitle": "Gérez les étapes du processus et leurs personnels associés",
     "new_step": "Nouvelle Étape",
@@ -1272,6 +1294,8 @@
     "already_received_text": "Le bac {{code}} a déjà été réceptionné"
   },
   "tri": {
+    "drag_linen": "Glissez le linge sur un bac",
+    "drop_here": "Déposer ici",
     "welcome_title": "Connectez-vous pour commencer le tri",
     "scan_title": "Zone de scan",
     "choose_lot_hint_one": "{{count}} bac compatible : touchez-le pour y déposer le linge.",
@@ -1410,6 +1434,8 @@
     "bac_hint": "Scannez le bac infecté à désinfecter."
   },
   "lavage": {
+    "drag_handle": "Glisser vers le chargement",
+    "drop_to_unload": "Déposer ici pour retirer du chargement",
     "title": "Station de Lavage",
     "agent": "Agent",
     "no_agent_connected": "Aucun agent connecté",
@@ -1564,6 +1590,7 @@
     "choose_program_dryer": "Programme de séchage"
   },
   "sechage": {
+    "drag_handle": "Glisser vers le séchoir",
     "title": "Station de Séchage",
     "agent": "Agent",
     "no_agent_connected": "Aucun agent connecté",
@@ -1683,7 +1710,7 @@
         "badge": "Personnel"
       }
     },
-    "keyboard_hint": "Touchez une carte ou appuyez sur 1, 2 ou 3"
+    "keyboard_hint": "Touchez une carte ou appuyez sur 1 ou 2"
   },
   "distribution_chambre": {
     "title": "Distribution — Chambre",
@@ -1804,7 +1831,8 @@
     "yes_reset": "Oui, réinitialiser",
     "agent_not_connected_placeholder": "👤 Agent non connecté — veuillez vous reconnecter",
     "no_personnel": "Aucun personnel",
-    "finish": "Terminer la distribution"
+    "finish": "Terminer la distribution",
+    "scan_agent_badge": "Scannez votre badge agent pour commencer la distribution."
   },
   "livraison": {
     "title": "Distribution",
@@ -1867,7 +1895,25 @@
     "white_linen": "Linge blanc",
     "infected_linen": "Linge infecté",
     "indicators": "Indicateurs du parc",
-    "occupancy": "Occupation"
+    "occupancy": "Occupation",
+    "missing_title": "Linges manquants",
+    "no_missing": "Aucun linge manquant",
+    "all_services": "Tous les services",
+    "search_linen": "Code-barres, désignation…",
+    "declared_on": "Déclaré le",
+    "no_match": "Aucun linge ne correspond aux filtres.",
+    "shown": "{{n}} affiché(s) sur {{total}}",
+    "claims_title": "Linges en réclamation",
+    "out_of_service_no_shelf": "{{count}} linge(s) hors service sans étagère : créez ou libérez une étagère « hors service ».",
+    "no_claims": "Aucune réclamation en cours",
+    "all_types": "Tous les types",
+    "all_categories": "Toutes les catégories",
+    "search_claim": "Code-barres, déclarant, étagère…",
+    "reporter": "Déclarant",
+    "no_shelf": "Sans étagère",
+    "no_match_claims": "Aucune réclamation ne correspond aux filtres.",
+    "see_detail": "Voir le détail",
+    "n_without_shelf": "{{count}} sans étagère"
   },
   "dashboard": {
     "title": "Tableau de bord",
@@ -2103,7 +2149,12 @@
     "change_status_many": "{{count}} réclamations vont passer au statut « {{status}} ».",
     "change_status_confirm": "Passer à « {{status}} »",
     "status_updated_many": "{{count}} réclamations passées à « {{status}} »",
-    "no_transition": "Aucune réclamation sélectionnée ne peut passer à « {{status}} »"
+    "no_transition": "Aucune réclamation sélectionnée ne peut passer à « {{status}} »",
+    "other_shelf": "Autre étagère hors service (facultatif)",
+    "other_shelf_hint": "Laissez vide : le linge est stocké automatiquement sur une étagère hors service disponible.",
+    "scan_shelf": "Scannez le code-barres de l'étagère",
+    "stored_on_out_of_service": "Stocké sur l'étagère hors service",
+    "no_out_of_service_shelf": "Aucune étagère hors service disponible : le linge n'est rangé sur aucune étagère."
   },
   "historique_collecte": {
     "title": "Historique des Collectes",
@@ -2563,6 +2614,7 @@
     "title": "Tableau de Bord Buanderie",
     "welcome": "Bienvenue dans votre espace de gestion de buanderie",
     "descriptions": {
+      "parametres": "Configurer le compte, l'établissement, l'intégration et le parcours du linge",
       "rh": "Gérer et suivre toutes les opérations de la buanderie",
       "processus": "Parcours du linge et scan d'une étape pour y accéder directement",
       "params": "Configurer et gérer les paramètres et données de base",
@@ -2596,6 +2648,7 @@
     "empty_text": "Aucune notification non lue",
     "loading": "Chargement...",
     "types": {
+      "ECART_RECEPTION": "Écart réception",
       "RECLAMATION": "Réclamation",
       "FIN_DE_VIE": "Fin de vie",
       "STOCK_UNIFORME": "Stock",
@@ -2792,6 +2845,13 @@
       "deleted": "{{count}} linge(s) supprimé(s).",
       "delete_title": "Supprimer les linges sélectionnés",
       "delete_text": "{{count}} linge(s) seront supprimés définitivement."
+    },
+    "storage": {
+      "shelf": "Étagère (buanderie)",
+      "arsenal": "Arsenal (service)",
+      "location": "Emplacement",
+      "none": "Non rangé",
+      "see_content": "Voir le contenu"
     }
   },
   "chatbot": {
@@ -2841,7 +2901,19 @@
       "workflow": "Parcours du linge",
       "workflow_hint": "Étapes actives et enchaînements",
       "blocked_linens": "Linges bloqués",
-      "blocked_linens_hint": "Durée max autorisée par état du circuit"
+      "blocked_linens_hint": "Durée max autorisée par état du circuit",
+      "profile": "Profil",
+      "profile_hint": "Vos informations",
+      "security": "Sécurité",
+      "security_hint": "Mot de passe et session",
+      "appearance": "Apparence",
+      "appearance_hint": "Thème et langue",
+      "notifications": "Notifications",
+      "notifications_hint": "Alertes et préférences",
+      "establishment": "Établissement",
+      "establishment_hint": "Identité, logo, couleur",
+      "integration": "Intégration",
+      "integration_hint": "Services, personnel, linges, machines"
     },
     "scan": {
       "title": "Mode d'identification des linges",
@@ -3023,11 +3095,27 @@
       "session_title": "Session",
       "session_desc": "Appareil actuellement connecté à votre compte.",
       "this_device": "Cet appareil",
-      "logout": "Se déconnecter"
+      "logout": "Se déconnecter",
+      "connected_as": "Connecté en tant que {{login}}",
+      "rule_length": "8 caractères minimum",
+      "rule_upper": "Une majuscule",
+      "rule_digit": "Un chiffre",
+      "rule_special": "Un caractère spécial",
+      "strength_weak": "Faible",
+      "strength_fair": "Moyen",
+      "strength_good": "Bon",
+      "strength_strong": "Excellent"
     },
     "open_all": "Tout ouvrir",
     "close_all": "Tout fermer",
-    "autosave": "Les réglages sont enregistrés automatiquement."
+    "autosave": "Les réglages sont enregistrés automatiquement.",
+    "hub": {
+      "subtitle": "Choisissez la rubrique à configurer.",
+      "account": "Compte et poste de travail",
+      "account_hint": "Votre profil, votre sécurité et vos préférences d'utilisation",
+      "admin": "Établissement et administration",
+      "admin_hint": "Identité, intégration, parcours du linge et seuils"
+    }
   },
   "modal": {
     "fields_count": "{{count}} champs",
@@ -3057,9 +3145,92 @@
       "colorBand": "Bande de couleur",
       "logo": "Logo de l'établissement",
       "establishment": "Nom de l'établissement"
+    },
+    "layout": "Disposition",
+    "layout_hint": "Glissez les éléments dans l'aperçu, redimensionnez avec le coin, ou utilisez les flèches du clavier.",
+    "width": "Largeur",
+    "height": "Hauteur",
+    "font_size": "Police",
+    "reset_block": "Réinitialiser l'élément",
+    "select_block": "Sélectionnez un élément pour régler sa position, sa taille et sa police.",
+    "reset_layout": "Réinitialiser la disposition",
+    "block": {
+      "logo": "Logo",
+      "header": "En-tête",
+      "date": "Date",
+      "info": "Informations",
+      "barcode": "Code-barres",
+      "codeText": "Code en clair",
+      "establishment": "Établissement"
+    },
+    "fields": {
+      "linge": {
+        "categorie": "Catégorie",
+        "service": "Service",
+        "poids": "Poids",
+        "rfid": "Tag RFID",
+        "porteur": "Porteur"
+      },
+      "bac": {
+        "reference": "Référence",
+        "type": "Type",
+        "service": "Service"
+      },
+      "machine": {
+        "designation": "Désignation / marque",
+        "capacite": "Capacité",
+        "categorie": "Type de machine"
+      },
+      "chambre": {
+        "chambre": "Chambre",
+        "service": "Service"
+      },
+      "lit": {
+        "chambre": "Chambre",
+        "description": "Description"
+      },
+      "arsenal": {
+        "nom": "Nom",
+        "service": "Service"
+      },
+      "etape": {
+        "nom": "Étape",
+        "zone": "Zone",
+        "ordre": "Ordre"
+      },
+      "immobilisation": {
+        "designation": "Désignation",
+        "etat": "État"
+      },
+      "default": {
+        "designation": "Désignation"
+      }
     }
   },
   "stockageArsenal": {
+    "scan_all_title": "Remise {{numero}} : scannez tous les linges",
+    "scanned_one": "{{code}} scanné",
+    "scanned_count": "{{count}} scanné(s) / {{total}} attendu(s)",
+    "scanned_linges": "Linges scannés",
+    "remove_scan": "Retirer ce scan",
+    "finish_scan": "Terminer le scan",
+    "comparison_title": "Comparaison — remise {{numero}}",
+    "cmp_ok": "Conformes",
+    "cmp_incorrect": "Incorrects",
+    "cmp_missing": "Manquants",
+    "back_to_comparison": "Retour à la comparaison",
+    "scan_linge_placeholder": "Scannez un linge…",
+    "already_scanned": "{{code}} est déjà scanné",
+    "linge_incorrect": "Linge incorrect : {{code}} ne fait pas partie de la remise {{numero}}.",
+    "incorrect_title": "Linges incorrects",
+    "next_storing": "Ranger dans l'étagère",
+    "storing_title": "Rangement dans l'étagère",
+    "back_to_scan": "Retour au scan",
+    "n_stored": "{{count}} linge(s) rangé(s) dans {{shelf}}",
+    "scan_badge_placeholder": "Scannez votre badge",
+    "remises_of": "Remises à recevoir — {{agent}}",
+    "no_remises_to_receive": "Aucune remise à recevoir",
+    "n_not_received": "{{count}} linge(s) non reçu(s)",
     "category_mismatch": "Écart de quantité pour : {{categories}}. Rangement un par un requis.",
     "quantity_total": "Total compté",
     "title": "Stockage Arsenal",
@@ -3070,6 +3241,8 @@
       "localiser": "Localiser un linge"
     },
     "steps": {
+      "comparaison": "Comparaison",
+      "scan": "Scan des linges",
       "agent": "Agent",
       "remises": "Remise",
       "quantite": "Quantité",
@@ -3422,9 +3595,99 @@
     },
     "model_applied_type": "Modèle {{type}} appliqué : chemins et champs remplis pour tous les référentiels.",
     "connector_custom_hint": "Personnalisé : renseignez vous-même les chemins et les champs de chaque référentiel.",
-    "connector_model_hint": "Le modèle remplit les chemins et les champs des référentiels. L'URL de base et les identifiants restent à saisir."
+    "connector_model_hint": "Le modèle remplit les chemins et les champs des référentiels. L'URL de base et les identifiants restent à saisir.",
+    "state_off": "Géré dans la buanderie",
+    "state_incomplete": "À compléter",
+    "state_ready": "Activé",
+    "mode_interne": "Interne",
+    "mode_interne_desc": "Toutes les données sont créées et modifiées dans la buanderie. Aucune synchronisation.",
+    "mode_externe": "Externe",
+    "mode_externe_desc": "Les référentiels activés ci-dessous viennent du système externe et ne se créent plus dans la buanderie.",
+    "test_ok": "Connexion réussie.",
+    "test_ko": "Échec du test.",
+    "save_before_test": "Enregistrez les modifications avant de tester ou synchroniser.",
+    "inactive_hint": "Synchronisation désactivée : activez-la puis enregistrez.",
+    "last_sync": "Dernière synchro",
+    "never_synced": "Jamais synchronisé",
+    "active": "Activer la synchronisation",
+    "test": "Tester",
+    "sync_running": "Synchronisation en cours…",
+    "synchronize": "Synchroniser",
+    "message": "Message",
+    "path": "Chemin",
+    "path_hint": "Adresse appelée, ajoutée à l'URL de base.",
+    "list_path": "Chemin de liste",
+    "list_path_hint": "Propriété de la réponse qui contient la liste (vide si la réponse est déjà une liste).",
+    "mapping": "Correspondance des champs",
+    "mapping_hint": "Pour chaque champ de la buanderie, indiquez le nom du champ dans le système externe. * obligatoire.",
+    "local_field": "Champ buanderie",
+    "source_field": "Champ source",
+    "journal": "Journal de synchronisation",
+    "journal_desc": "50 dernières synchronisations.",
+    "journal_empty": "Aucune synchronisation.",
+    "date": "Date",
+    "referentiel_col": "Référentiel",
+    "status": "Statut",
+    "nb_recus": "Reçus",
+    "nb_crees": "Créés",
+    "nb_mis_a_jour": "Mis à jour",
+    "saved": "Configuration de l'intégration enregistrée.",
+    "step_mode": "Source des données",
+    "step_mode_desc": "Où sont gérés les services, le personnel, les chambres, les linges…",
+    "internal_note": "En mode interne, la connexion et les référentiels ci-dessous peuvent être préparés et testés, mais rien n'est verrouillé dans la buanderie.",
+    "step_connection": "Connexion au système externe",
+    "step_connection_desc": "Adresse et identifiants du système qui fournit les données.",
+    "base_url": "URL de base",
+    "auth": "Authentification",
+    "connector": "Type de connecteur",
+    "apply_model_hint": "Remplit automatiquement les chemins et les champs de tous les référentiels",
+    "apply_model": "Appliquer le modèle",
+    "test_cubix_session": "Tester ma session CUBIX",
+    "cubix_auth_hint": "Chaque personnel est authentifié avec son propre compte CUBIX : aucun identifiant n'est à saisir ici.",
+    "user": "Utilisateur",
+    "password": "Mot de passe",
+    "unchanged": "•••••• (inchangé)",
+    "token": "Jeton",
+    "api_key": "Clé API",
+    "header_name": "Nom de l'en-tête",
+    "auto": "Synchronisation automatique",
+    "auto_hint": "Relance la synchronisation des référentiels activés à intervalle régulier.",
+    "every": "Toutes les",
+    "minutes": "min",
+    "step_referentiels": "Données à synchroniser",
+    "step_referentiels_desc": "Activez chaque référentiel fourni par le système externe, puis dépliez-le pour régler son chemin et ses champs. Ils sont synchronisés dans cet ordre.",
+    "count_ready": "activé(s)",
+    "count_incomplete": "à compléter (chemin ou idExterne manquant)",
+    "count_off": "géré(s) dans la buanderie",
+    "step_journal": "Suivi",
+    "note": "Une synchronisation des linges peut durer plusieurs minutes : vous pouvez quitter cet écran, elle continue côté serveur.",
+    "unsaved": "Modifications non enregistrées : enregistrez pour pouvoir tester ou synchroniser.",
+    "referentiel": {
+      "SERVICE": "Services",
+      "PERSONNEL": "Personnel",
+      "CHAMBRE": "Chambres",
+      "LIT": "Lits",
+      "LIT_INFECTE": "Lits infectés",
+      "ARSENAL": "Arsenaux",
+      "EMPLACEMENT": "Emplacements",
+      "LINGE": "Linges",
+      "MACHINE": "Machines"
+    },
+    "auth_type": {
+      "AUCUNE": "Aucune",
+      "BASIC": "Utilisateur et mot de passe",
+      "BEARER": "Jeton (Bearer)",
+      "CLE_API": "Clé API",
+      "CUBIX": "Compte CUBIX du personnel"
+    },
+    "info": {
+      "LIT": "Synchronisez d'abord les chambres (avec Cubix, les lits sont lus chambre par chambre ; le test ne lit que la première chambre).",
+      "LIT_INFECTE": "L'état d'infection est mis à jour à chaque synchronisation ; la fréquence automatique minimale est de 5 minutes."
+    }
   },
   "recap_chargement": {
+    "drop_here": "Déposer ici pour charger la machine",
+    "drag_out": "Glisser hors du chargement pour retirer",
     "cycle_program": "Programme du cycle",
     "mixed_programs": "Bacs avec des programmes différents : le programme du premier bac sera appliqué.",
     "title": "Chargement machine",
@@ -3456,6 +3719,7 @@
     "done": "Lavage terminé"
   },
   "recap_sechage": {
+    "drop_here": "Déposer ici pour charger le séchoir",
     "title": "Chargement séchoir",
     "capacity": "Remplissage du séchoir",
     "humidity": "Humidité",
@@ -3507,7 +3771,8 @@
       "hint": "Modifiez une ligne puis enregistrez-la.",
       "empty": "Aucun seuil configuré",
       "count": "{{count}} seuil(s)",
-      "livre_note": "S'applique uniquement aux linges remis non rangés à l'arsenal"
+      "livre_note": "S'applique uniquement aux linges remis non rangés à l'arsenal",
+      "compact_hint": "{{count}} seuil(s) · durée max en heures avant alerte"
     },
     "etats": {
       "COLLECTE": "En collecte",
@@ -3543,5 +3808,65 @@
       "done_one": "Linge {{code}} déclaré manquant",
       "done_many": "{{count}} linges déclarés manquants"
     }
+  },
+  "etageres": {
+    "title": "Étagères",
+    "shelf": "Étagère",
+    "shelves": "étagères",
+    "new": "Nouvelle étagère",
+    "edit": "Modifier l'étagère",
+    "content": "Contenu",
+    "occupation": "Occupation",
+    "occupation_capacity": "Occupation / capacité",
+    "barcode": "Code-barres",
+    "generated_barcode": "Code-barres généré",
+    "print_label": "Imprimer l'étiquette",
+    "capacity": "Capacité",
+    "capacity_hint": "Vide = illimitée",
+    "code_hint": "Libellé visible sur l'étagère (ex. B2)",
+    "choose_service": "— Choisir un service —",
+    "type": "Type",
+    "uniforms": "Étagère « uniformes »",
+    "uniforms_short": "Uniformes",
+    "active": "Actif",
+    "saved": "Étagère enregistrée.",
+    "search_placeholder": "Code, code-barres, service…",
+    "search_content": "Rechercher un linge (code, désignation)",
+    "no_match": "Aucun linge ne correspond aux filtres.",
+    "empty": "Étagère vide.",
+    "no_match_shelves": "Aucune étagère ne correspond aux filtres.",
+    "no_data": "Aucune étagère. Créez-en une avec « Nouvelle étagère ».",
+    "remove": "Retirer",
+    "remove_title": "Retirer de l'étagère ?",
+    "remove_text": "Le linge {{code}} ne sera plus associé à cette étagère.",
+    "delete_title": "Supprimer l'étagère ?",
+    "status": {
+      "VIDE": "Vide",
+      "DISPONIBLE": "Disponible",
+      "PLEINE": "Pleine"
+    },
+    "errors": {
+      "service_required": "Service obligatoire (sauf étagère d'uniformes).",
+      "not_empty": "Étagère non vide : videz-la avant de la supprimer."
+    },
+    "store_title": "Rangement sur étagère",
+    "store_optional": "Étape facultative : scannez le linge suivant pour continuer",
+    "store_on": "Ranger sur",
+    "no_suggestion": "Aucune étagère proposée",
+    "other_shelf": "Autre étagère",
+    "skip": "Ignorer",
+    "scan_shelf": "Scannez le code-barres de l'étagère",
+    "back_to_suggestion": "Revenir à la suggestion",
+    "force": "Forcer",
+    "force_reserved": "Le forçage est réservé au responsable.",
+    "stored": "Linge rangé",
+    "agent_required": "Agent requis pour ranger le linge.",
+    "out_of_service": "Étagère hors service",
+    "out_of_service_short": "Hors service",
+    "out_of_service_hint": "Reçoit les linges en réclamation (trou, déchiré…) ; elle se remplit depuis l'écran Réclamation."
+  },
+  "localiser": {
+    "placeholder": "Localiser un linge…",
+    "title": "Localisation du linge"
   }
 }

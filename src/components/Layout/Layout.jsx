@@ -16,7 +16,7 @@ export function Layout() {
       <Sidebar sidebarOpen={sidebarOpen} setSidebarOpen={setSidebarOpen} />
       <Header sidebarOpen={sidebarOpen} setSidebarOpen={setSidebarOpen} />
       <main className={`main-content ${sidebarOpen ? "main-content--shifted" : ""}`}>
-        <div className="px-6 pb-6 md:px-8 md:pb-8 pt-3 flex flex-col gap-8  mx-auto w-full animate-in fade-in duration-500">
+        <div className="px-6 pb-6 md:px-8 md:pb-8 pt-3 flex flex-col gap-2 mx-auto w-full animate-in fade-in duration-500">
           {surReferentiel && <ReferentielsBar />}
           <Outlet />
         </div>

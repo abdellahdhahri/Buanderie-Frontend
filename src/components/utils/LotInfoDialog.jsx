@@ -88,7 +88,7 @@ function Contenu({ lotDialog, onFermer, onConfirmer, type = "lavage" }) {
       size="md"
       icon={sechage ? <Wind size={20} /> : <Layers size={20} />}
       title={lotInfo?.codeLot || lot.codeLot}
-      subtitle={[categorieLabel, lot.typeCollecte, `${Number(lot.poidsActuel || 0).toFixed(1)} kg`, nbPieces ? `${nbPieces} ${t("lot_dialog.pieces", "pcs")}` : null].filter(Boolean).join(" · ")}
+      subtitle={[sechage ? categorieLabel : null, lot.typeCollecte, `${Number(lot.poidsActuel || 0).toFixed(1)} kg`, nbPieces ? `${nbPieces} ${t("lot_dialog.pieces", "pcs")}` : null].filter(Boolean).join(" · ")}
       headerActions={(lotInfo?.groupeLavage || lot.groupeLavage) ? <GroupeLavageBadge groupe={lotInfo?.groupeLavage || lot.groupeLavage} /> : undefined}
       onClose={onFermer}
       footer={(

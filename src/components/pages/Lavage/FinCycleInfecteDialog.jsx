@@ -67,7 +67,8 @@ export default function FinCycleInfecteDialog({ cycle, onConfirm, onClose }) {
         </>
       )}
     >
-      <form data-modal="true" onSubmit={valider} className="lv-fin">
+      {/* Pas de <form> ici : ScanInput contient déjà son propre formulaire (form imbriqué interdit). */}
+      <div data-modal="true" className="lv-fin">
         {cycle.infecte && (
           <div className="lv-fin__note">
             <Info size={16} aria-hidden="true" />
@@ -124,7 +125,7 @@ export default function FinCycleInfecteDialog({ cycle, onConfirm, onClose }) {
             </div>
           </div>
         )}
-      </form>
+      </div>
     </Modal>
   );
 }

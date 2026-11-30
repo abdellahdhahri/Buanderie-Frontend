@@ -16,6 +16,8 @@ import { motion, AnimatePresence } from "framer-motion";
 import { toast } from "sonner";
 import { logoutAgent } from "../../services/agentService";
 import LanguageSwitcher from "../utils/LanguageSwitcher";
+import ChangerAgent from "./ChangerAgent";
+import LocaliserLingeRapide from "./LocaliserLingeRapide";
 import { isDarkTheme, setDarkTheme, onThemeChange } from "../../utils/theme";
 import { getBreadcrumbTrail } from "./PageHeaderIcon";
 import { NAV_ITEMS } from "../../constants/navigation";
@@ -213,6 +215,15 @@ const NOTIFICATION_STYLES = {
     label: "Linges bloqués",
     lien: "/linges-bloques",
   },
+  // Linge incorrect, écart de quantité ou linges non reçus à la réception en office propre
+  ECART_RECEPTION: {
+    Icon: Icons.AlertTriangle,
+    color: "#dc2626",
+    bg: "#fef2f2",
+    border: "#fecaca",
+    gradient: "linear-gradient(135deg, #dc2626, #b91c1c)",
+    label: "Écart réception",
+  },
   default: {
     Icon: Icons.Bell,
     color: "#64748b",
@@ -406,7 +417,7 @@ export function Header({ sidebarOpen, setSidebarOpen }) {
 
   const handleLogout = async () => {
     await logout();
-    navigate('/auth', { replace: true });
+    navigate('/etapes', { replace: true });
   };
 
   const toggleTheme = () => {
@@ -512,6 +523,7 @@ export function Header({ sidebarOpen, setSidebarOpen }) {
 
         {/* ═══ RIGHT ═══ */}
         <div className="navbar__right">
+          <LocaliserLingeRapide />
           <LanguageSwitcher />
 
           {/* Messages */}
@@ -761,6 +773,9 @@ export function Header({ sidebarOpen, setSidebarOpen }) {
           )}
 
           <div className="navbar__divider" />
+
+          {/* ─── CHANGER D'AGENT (session badge) ───────────────────── */}
+          <ChangerAgent />
 
           {/* ─── USER DROPDOWN ─────────────────────────────────────── */}
           <div className="relative navbar__user">
