@@ -48,3 +48,12 @@
 .tr-choix .tr-modal__body { padding: 0; }
 .tr-modal__hint { display: flex; align-items: center; gap: 8px; font-size: 12.5px; color: var(--color-muted); margin-bottom: 14px; }
 .tr .modern-table td, .tr .modern-table th { font-size: 12.5px; }
+
+/* Glisser-déposer : linge en cours → bac suggéré */
+.tr-linge-drag { display: flex; align-items: center; gap: 12px; margin: 0 0 14px; padding: 10px 14px; border-radius: 12px; border: 1.5px dashed #0d9488; background: rgba(13, 148, 136, .06); }
+.tr-linge-drag__text { flex: 1; min-width: 0; display: flex; flex-direction: column; }
+.tr-linge-drag__text strong { font-family: ui-monospace, SFMono-Regular, Menlo, Consolas, monospace; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.tr-linge-drag__text small { color: var(--color-muted); font-size: 12px; }
+.tr-linge-drag__grip { color: #0d9488; flex-shrink: 0; }
+.tr-bac-drop { border-radius: 14px; }
+.dark .tr-linge-drag { background: rgba(13, 148, 136, .12); }

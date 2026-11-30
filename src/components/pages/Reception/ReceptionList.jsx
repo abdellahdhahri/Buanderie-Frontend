@@ -12,7 +12,7 @@ import { LingeContext } from "../../../contextes/LingeContext";
 import { getSetting, bipScan } from "../../../utils/appSettings";
 import { useCircuitInfecte } from "../../../hooks/useEstablishment";
 import ScanInput from "../../utils/shared/ScanInput";
-import { getAgent, isAgentConnected } from "../../../services/agentService";
+import { getAgent, isAgentConnected, estAgentSession } from "../../../services/agentService";
 import Swal from "../../kit/dialogueApi";
 import LingesSansBac from "../../utils/reception/LingesSansBac";
 import { getCategorieMeta } from "../../../constants/categoriesLinge";
@@ -353,7 +353,7 @@ function ReceptionInner() {
     <div className="collecte-container rc">
       <div className="rc-toolbar">
           <div className="rc-head__right">
-            {agent && (
+            {agent && !estAgentSession(agent) && (
               <div className="rc-agent">
                 <span className="rc-agent__avatar">{initiales(nomAgent)}</span>
                 <span className="rc-agent__text">

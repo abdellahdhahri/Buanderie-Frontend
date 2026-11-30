@@ -6,6 +6,7 @@ import { ProtectedLayout } from "../components/PrivateRoute";
 import ProcessList from "../components/pages/Auth/auth";
 import DashboardBuanderie from "../components/pages/Dashboard/BuanderieDashboard";
 import LingeList from "../components/pages/Linge/LingeList";
+import InitialisationLinges from "../components/pages/Linge/InitialisationLinges";
 import LavageList from "../components/pages/Lavage/LavageList";
 import ColageList from "../components/pages/Collecte/ColageList";
 import SechageList from "../components/pages/Sechage/SechageList";
@@ -31,19 +32,20 @@ import CollageListService from "../components/pages/Collecte/collecteService/Col
 import CollecteList from "../components/pages/Collecte/DashboardCollecte/CollecteList";
 import ProgrammeList from "../components/pages/Programmes/ProgrammeList";
 import ProduitNettoyageList from "../components/pages/ProduitsNettoyage/ProduitNettoyageList";
-import DistributionUniforme from "../components/pages/Livraison/DistributionUniforme";
 import DistributionList from "../components/pages/Livraison/DistributionList";
 import DistributionChambre from "../components/pages/Livraison/DistributionChambre";
 import AffectationAgents from "../components/pages/Agent/AffectationAgents";
 import AgentList from "../components/pages/Agent/AgentList";
 import MachineList from "../components/pages/Machine/MachineList";
 import ArsenalList from "../components/pages/Arsenal/ArsenalList";
+import EtagereList from "../components/pages/Etagere/EtagereList";
 import CycleLavageList from "../components/pages/CycleLavage/CycleLavageList";
 import ChambreList from "../components/pages/Chambre/ChambreList";
 import InventaireArsenal from "../components/pages/Inventaire/InventaireArsenal";
 import RemiseLinge from "../components/pages/RemiseLinge/RemiseLinge";
 import EtapeList from "../components/pages/Etape/EtapeList";
 import Processus from "../components/pages/Processus/Processus";
+import AccueilEtapes from "../components/pages/Processus/AccueilEtapes";
 import BuanderieWorkflow from "../components/pages/Workflow/BuanderieWorkflow";
 import { PAGES_PARAMETRES, PageParametres, HubParametres } from "../components/pages/Parametres/ParametresPages";
 import { Navigate } from "react-router-dom";
@@ -56,6 +58,12 @@ export const router = createBrowserRouter([
   {
     path: "/auth",
     Component: ProcessList,
+  },
+
+  // Écran par défaut, ouvert à tous : choix de l'étape puis badge
+  {
+    path: "/etapes",
+    Component: AccueilEtapes,
   },
 
   {
@@ -111,9 +119,23 @@ export const router = createBrowserRouter([
               privileges: ["LIG1501"],
             },
           },
+          {
+            path: "etageres",
+            Component: EtagereList,
+            handle: {
+              privileges: ["LIG1501"],
+            },
+          },
              {
             path: "linges",
             Component: LingeList,
+            handle: {
+              privileges: ["LIG1501"],
+            },
+          },
+          {
+            path: "linges/initialisation",
+            Component: InitialisationLinges,
             handle: {
               privileges: ["LIG1501"],
             },
@@ -358,17 +380,13 @@ export const router = createBrowserRouter([
           {
             path: "Reclamations",
             Component: ReclamationList,
-            handle: {
-              privileges: ["LIG1403"],
-            },
+            // Accessible à tout le personnel (données filtrées dans l'écran)
           },
 
           {
             path: "collecte",
             Component: HistoriqueCollecte,
-            handle: {
-              privileges: ["LIG1404"],
-            },
+            // Accessible à tout le personnel (données filtrées dans l'écran)
           },
 
 
@@ -434,7 +452,8 @@ export const router = createBrowserRouter([
 
           {
             path: "distUniforme",
-            Component: DistributionUniforme,
+            // La distribution des uniformes se fait désormais depuis l'écran de remise (onglet « Remise uniformes »)
+            element: <Navigate to="/remise?onglet=uniformes" replace />,
             handle: {
               privileges: ["LIG1605"],
             },

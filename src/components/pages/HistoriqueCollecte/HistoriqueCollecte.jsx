@@ -4,6 +4,8 @@ import Swal from "../../kit/dialogueApi";
 import { motion } from "framer-motion";
 import { RefreshCw, Copy, Check, Printer, PackagePlus, Biohazard } from "lucide-react";
 import AjouterLingesModal from "./AjouterLingesModal";
+import { useAuth } from "../../../constants/AuthContext";
+import { filtrerParProprietaire } from "../../../utils/proprietaire";
 import { ServiceContext } from "../../../contextes/ServiceContext";
 import { getSetting, formatDateTime } from "../../../utils/appSettings";
 import { useCircuitInfecte } from "../../../hooks/useEstablishment";
@@ -449,6 +451,7 @@ export default function HistoriqueCollecte() {
   const circuitInfecte = useCircuitInfecte();
   const relative = useRelativeTime();
   const { services = [] } = useContext(ServiceContext) || {};
+  const { auth } = useAuth() || {};
   const pageSize = Number(getSetting("display.pageSize")) || 10;
 
   const [collectes, setCollectes] = useState([]);
@@ -467,7 +470,11 @@ export default function HistoriqueCollecte() {
     setLoading(true);
     try {
       const data = await fetchCollectes();
-      const liste = Array.isArray(data) ? data : [];
+      // Administrateur : toutes les collectes ; agent : seulement les siennes
+      const liste = filtrerParProprietaire(Array.isArray(data) ? data : [], auth, {
+        ids: (c) => [c.personnelId, c.personnel?.id],
+        codes: (c) => [c.matriculeAgent, c.personnel?.matricule, c.personnel?.codeBarre],
+      });
       setCollectes(liste);
       setSelected((s) => (s ? liste.find((c) => c.id === s.id) || s : s));
       const ids = [...new Set(liste.map((c) => c.personnelId).filter((id) => id != null))];
@@ -484,7 +491,7 @@ export default function HistoriqueCollecte() {
     } finally {
       setLoading(false);
     }
-  }, [t]);
+  }, [t, auth]);
 
   useEffect(() => { loadCollectes(); }, [loadCollectes]);
 

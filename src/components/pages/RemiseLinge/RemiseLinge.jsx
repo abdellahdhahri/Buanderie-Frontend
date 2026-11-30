@@ -1,7 +1,8 @@
 import React, { useState, useRef, useCallback } from "react";
 import { useTranslation } from "react-i18next";
 import { toast } from "sonner";
-import { Flag, History, PackagePlus, RefreshCw, ScanBarcode, TriangleAlert, Truck, Undo2 } from "lucide-react";
+import { useSearchParams } from "react-router-dom";
+import { BriefcaseMedical, Flag, History, PackagePlus, RefreshCw, ScanBarcode, TriangleAlert, Truck, Undo2 } from "lucide-react";
 import { RemiseLingeProvider, useRemiseLinge } from "../../../contextes/RemiseLingeContext";
 import { formatDate, getRemiseStatutConfig } from "../../../services/remiseLingeService";
 import { useServiceName } from "../../../hooks/useServiceName";
@@ -12,11 +13,12 @@ import { ConfirmDialog } from "../../kit";
 import {
   ToolbarCollecte, EtapesCollecte, PosteScan, PastilleEtat, LigneCollecte, BoutonIcone, BilanCollecte, nomAgentCollecte,
 } from "../Collecte/shared/CollecteRc";
+import DistributionUniforme from "../Livraison/DistributionUniforme";
 import "./RemiseLinge.css";
 
 const ORDRE = ["AGENT_REMISE", "AGENT_COLLECTE", "APERCU", "SCAN"];
 
-function RemiseLingeInner() {
+function RemiseLingeInner({ entete }) {
   const { t } = useTranslation();
   const serviceName = useServiceName();
 
@@ -262,6 +264,7 @@ function RemiseLingeInner() {
 
   return (
     <div className="collecte-container cr-page rc cc">
+      {entete}
       <ToolbarCollecte agent={agentRemise} extra={extraToolbar} onReset={() => { setModeAnnulation(false); resetAll(); }} resetLabel={t("common.reset")} />
       <EtapesCollecte etapes={etapes} faites={faites} label={t("remise.track_title")} />
 
@@ -381,10 +384,49 @@ function RemiseLingeInner() {
   );
 }
 
+/** Onglets de l'écran de remise : linges des services / uniformes du personnel. */
+function OngletsRemise({ onglet, onChange }) {
+  const { t } = useTranslation();
+  const onglets = [
+    { id: "linges", icon: <Truck size={15} />, label: t("remise.tab_linens", "Remise des linges") },
+    { id: "uniformes", icon: <BriefcaseMedical size={15} />, label: t("remise.tab_uniforms", "Remise uniformes") },
+  ];
+  return (
+    <div className="rl-tabs" role="tablist" aria-label={t("remise.title")}>
+      {onglets.map((o) => (
+        <button
+          key={o.id}
+          type="button"
+          role="tab"
+          aria-selected={onglet === o.id}
+          className={`rc-btn rl-tab ${onglet === o.id ? "is-on" : ""}`}
+          onClick={() => onChange(o.id)}
+          onMouseDown={(e) => e.preventDefault()}
+        >
+          {o.icon} {o.label}
+        </button>
+      ))}
+    </div>
+  );
+}
+
+function RemiseLingeEcran() {
+  const { agentRemise } = useRemiseLinge();
+  const [params, setParams] = useSearchParams();
+  const onglet = params.get("onglet") === "uniformes" ? "uniformes" : "linges";
+  const changer = (id) => setParams(id === "uniformes" ? { onglet: "uniformes" } : {}, { replace: true });
+  const entete = <OngletsRemise onglet={onglet} onChange={changer} />;
+
+  // Même appel de distribution que l'ancien écran : scan du badge du personnel → ses uniformes prêts
+  return onglet === "uniformes"
+    ? <DistributionUniforme agentExterne={agentRemise} entete={entete} />
+    : <RemiseLingeInner entete={entete} />;
+}
+
 export default function RemiseLinge() {
   return (
     <RemiseLingeProvider>
-      <RemiseLingeInner />
+      <RemiseLingeEcran />
     </RemiseLingeProvider>
   );
 }

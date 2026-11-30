@@ -2,14 +2,19 @@ import React, { useState, useEffect, useMemo } from "react";
 import { useTranslation } from "react-i18next";
 import { BarChart3, Boxes, Check, CheckCircle2, Loader2, LogOut, RefreshCw, RotateCcw, ScanLine, Wind } from "lucide-react";
 import { SechageProvider, useSechage } from "../../../contextes/SechageContext";
-import { getAgent, isAgentConnected } from "../../../services/agentService";
+import { getAgent, isAgentConnected, estAgentSession } from "../../../services/agentService";
 import ScanInput from "../../utils/shared/ScanInput";
 import { LotBasketCard } from "../../utils/shared/LotBasket";
 import { DataTable, Code, VueSwitch, useVue, RowActions, RowButton, Page, QuickStats } from "../../kit";
 import { EmplacementMachine, Panneau } from "../Lavage/PosteLavage";
 import { LotInfoDialogSechage } from "../../utils/LotInfoDialog";
 import RecapSechage from "../../utils/RecapSechage";
+import { DragDropProvider, Draggable, DropZone } from "../../utils/shared/DragDrop";
+import GroupeLavageBadge from "../../utils/shared/GroupeLavageBadge";
 import { libelleSourceBac } from "../../../services/bacTriService";
+import { estBadgeAgent } from "../../../services/badgeAgent";
+import { machineBloquee } from "../../../services/reclamationMachineService";
+import { toast } from "sonner";
 import "../Linge/WorkflowList.css";
 import "../Collecte/shared/CollecteRh.css";
 import "../Lavage/Lavage.css";
@@ -28,6 +33,7 @@ function SechageInner() {
     loadingLots, poidsTotal,
     scannerMachine, chargerLots, scannerLot,
     retirerLot, nouveauCycle,
+    demarrerSechage,
   } = useSechage();
 
   const [scanVal, setScanVal] = useState("");
@@ -74,6 +80,15 @@ function SechageInner() {
     setScanVal("");
     if (!code?.trim()) return;
     if (!agent) return;
+
+    // Badge de l'agent scanné = « Démarrer le séchage » (le scan vaut confirmation).
+    if (estBadgeAgent(agent, code)) {
+      if (etape !== "LOTS") { toast.info(t("sechage.badge_nothing_to_start", "Scannez un séchoir puis des bacs avant de scanner votre badge.")); return; }
+      if (!lotsSelectionnes.length) { toast.warning(t("lavage.badge_no_lot", "Ajoutez au moins un bac avant de scanner votre badge.")); return; }
+      if (machineBloquee(machine)) { toast.error(t("recap_chargement.machine_blocked", "La machine {{code}} est en panne : démarrage impossible", { code: machine.code })); return; }
+      await demarrerSechage(poidsTotal);
+      return;
+    }
 
     if (etape === "MACHINE") { await scannerMachine(code); return; }
     if (etape === "LOTS")    { await scannerLot(code, poidsTotal); return; }
@@ -138,11 +153,12 @@ function SechageInner() {
 
   return (
     <Page className="cr-page lv-page at-page lw-page rc lw-v2">
+      <DragDropProvider>
       <LotInfoDialogSechage />
 
       <div className="rc-toolbar">
         <div className="rc-head__right">
-          {agent && (
+          {agent && !estAgentSession(agent) && (
             <div className="rc-agent">
               <span className="rc-agent__avatar">{initialesAgent}</span>
               <span className="rc-agent__text">
@@ -154,15 +170,6 @@ function SechageInner() {
           <button type="button" className="rc-btn" disabled={!agent || etape !== "LOTS"} onClick={chargerLots}>
             <RefreshCw size={15} className={loadingLots ? "animate-spin" : ""} /> {t("common.refresh", "Actualiser")}
           </button>
-          {etape === "TERMINE" ? (
-            <button type="button" className="rc-btn rc-btn--primary" onClick={nouveauCycle}>
-              <RotateCcw size={14} /> {t("sechage.new_cycle")}
-            </button>
-          ) : (
-            <button type="button" className="rc-btn" disabled={!peutChanger} onClick={changerSechoir}>
-              <LogOut size={14} /> {t("sechage.change_dryer", "Changer de séchoir")}
-            </button>
-          )}
           <button type="button" className="rc-btn" onClick={() => setShowStats(true)}>
             <BarChart3 size={15} /> {t("common.statistics", "Statistiques")}
           </button>
@@ -246,6 +253,14 @@ function SechageInner() {
                     </>
                   )}
                 >
+                  <DropZone
+                    id="sechage-disponibles"
+                    accepts={["bac-sechage-charge"]}
+                    disabled={etape !== "LOTS"}
+                    onDrop={(lot) => retirerLot(lot.codeLot)}
+                    label={t("lavage.drop_to_unload", "Déposer ici pour retirer du chargement")}
+                    className="lw-dropzone"
+                  >
                   {loadingLots ? (
                     <div className="lw-empty"><span className="lw-empty__icon"><Loader2 size={20} className="animate-spin" /></span><span>{t("common.loading")}</span></div>
                   ) : lotsFiltres.length === 0 ? (
@@ -256,6 +271,7 @@ function SechageInner() {
                         codeLot: { label: t("tri.bac", "Bac"), render: (l) => <Code>{l.codeLot}</Code> },
                         categorie: { label: t("tri.category", "Catégorie"), render: (l) => t(`categories.${l.categorie}`, l.categorie || "—") },
                         typeCollecte: { label: t("tri.type", "Type"), render: (l) => l.typeCollecte || "—" },
+                        groupeLavage: { label: t("groupe_lavage.label", "Groupe"), align: "center", render: (l) => <GroupeLavageBadge groupe={l.groupeLavage} vide="—" /> },
                         source: { label: t("bacs.source", "Origine"), render: (l) => libelleSourceBac(t, l) },
                         quantite: { label: t("lavage.items"), align: "center", render: (l) => l.quantiteDeclaree ?? l.nbPieces ?? "—" },
                         poids: { label: t("tri.weight", "kg"), render: (l) => `${Number(l.poidsActuel || 0).toFixed(2)} kg` },
@@ -274,9 +290,18 @@ function SechageInner() {
                     />
                   ) : (
                     <div className="lv-grid">
-                      {lotsFiltres.map((lot) => (
-                        <LotBasketCard
+                      {lotsFiltres.map((lot) => {
+                        const deja = !!lotsSelectionnes.find((ls) => ls.lot.id === lot.id);
+                        return (
+                        <Draggable
                           key={lot.id}
+                          type="bac-sechage"
+                          data={lot}
+                          disabled={etape !== "LOTS" || deja}
+                          poigneeLabel={t("sechage.drag_handle", "Glisser vers le séchoir")}
+                          apercu={<span className="dd-chip"><Wind size={15} /> {lot.codeLot} <small>{Number(lot.poidsActuel || 0).toFixed(1)} kg</small></span>}
+                        >
+                        <LotBasketCard
                           lot={lot}
                           t={t}
                           selected={!!lotsSelectionnes.find((ls) => ls.lot.id === lot.id)}
@@ -286,9 +311,12 @@ function SechageInner() {
                             else scannerLot(l.codeLot, poidsTotal);
                           }}
                         />
-                      ))}
+                        </Draggable>
+                        );
+                      })}
                     </div>
                   )}
+                  </DropZone>
                 </Panneau>
               )}
             </div>
@@ -297,6 +325,8 @@ function SechageInner() {
           </div>
         )}
       </div>
+
+      </DragDropProvider>
 
       {showStats && (
         <QuickStats

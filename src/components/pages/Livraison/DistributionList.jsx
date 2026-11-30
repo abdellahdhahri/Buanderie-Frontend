@@ -20,14 +20,7 @@ const TYPES_DISTRIBUTION = [
     route: "/distChambre",
     color: "#0d9488",
   },
-  {
-    id: "uniforme",
-    kind: "uniforme",
-    label: "Distribution Uniforme",
-    description: "Distribution des uniformes du personnel",
-    route: "/distUniforme",
-    color: "#7c3aed",
-  }
+  // La distribution des uniformes se fait en buanderie : onglet « Remise uniformes » de l'écran de remise
 ];
 
 export default function DistributionList() {

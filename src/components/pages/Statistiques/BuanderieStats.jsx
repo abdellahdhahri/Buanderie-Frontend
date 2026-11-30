@@ -8,13 +8,14 @@ import {
 import {
   Activity, AlertTriangle, Bell, Biohazard, CheckCircle2, ClipboardX, Droplets, Layers, PieChart as PieIcon,
   RefreshCcw, Route, Truck, Users, Warehouse, WashingMachine,
-  ArrowUpRight, Hourglass, PackageCheck, RefreshCw, Shirt,
+  ArrowUpRight, Hourglass, PackageCheck, PackageX, RefreshCw, Shirt, Wrench,
 } from "lucide-react";
 import { fetchLingesIncomplets } from "../../../services/analyseService";
 import { useSetting } from "../../../utils/appSettings";
 import { useCircuitInfecte } from "../../../hooks/useEstablishment";
 import { useChartTheme } from "../../../hooks/useIsDark";
-import { Page } from "../../kit";
+import { Page, Modal } from "../../kit";
+import { DetailLingesManquants, DetailLingesReclames } from "./CartesLingesSuivi";
 import "./stats-board.css";
 
 const API_URL = import.meta.env.VITE_API_URL || "http://localhost:8082";
@@ -70,6 +71,8 @@ function useDashboard() {
         machines: machinesRes?.machines || [],
         agents: machinesRes?.activiteAgents || [],
         dist: machinesRes?.distributionEtats || {},
+        manquants: machinesRes?.lingesManquants || null,
+        reclames: machinesRes?.lingesReclames || null,
         collectes: Array.isArray(collectesRes) ? collectesRes : [],
         parcours: Array.isArray(completRes?.parcours) ? completRes.parcours : [],
         circuitInfecteActif: (completRes?.indicateurs?.circuitInfecteActif ?? completRes?.circuitInfecteActif) !== false,
@@ -527,7 +530,7 @@ function KpiCarte({ label, valeur, icon, couleur, part, detail, onClick }) {
   );
 }
 
-function RangeeKpis({ kpis, incomplets, circuitInfecte, masques, onIncomplets }) {
+function RangeeKpis({ kpis, incomplets, manquants, reclames, circuitInfecte, masques, onIncomplets, onDetail }) {
   const { t } = useTranslation();
   const total = Number(kpis.totalLinges) || 0;
   const part = (v) => (total > 0 && v != null ? pct(v, total) : null);
@@ -539,6 +542,17 @@ function RangeeKpis({ kpis, incomplets, circuitInfecte, masques, onIncomplets })
     { id: "lavages", label: t("dashboard.washes_today"), valeur: num(kpis.lavagesAujourdhui), icon: <Droplets size={18} />, couleur: "#3b82f6", detail: t("stats_board.today", "Aujourd'hui") },
     { id: "incomplets", label: t("dashboard.incomplete_linens", "Linges incomplets"), valeur: incomplets ? num(incomplets.total) : "—", icon: <ClipboardX size={18} />, couleur: "#f59e0b", detail: t("dashboard.incomplete_linens_hint", "Voir les linges incomplets"), onClick: onIncomplets },
     { id: "finDeVie", label: t("dashboard.end_of_life"), valeur: num(kpis.lingesProcheFin), icon: <Hourglass size={18} />, couleur: "#ef4444", part: part(kpis.lingesProcheFin) },
+    {
+      id: "manquants", label: t("stats_board.missing_title", "Linges manquants"), valeur: manquants ? num(manquants.total) : "—",
+      icon: <PackageX size={18} />, couleur: "#e11d48", detail: t("stats_board.see_detail", "Voir le détail"), onClick: () => onDetail("manquants"),
+    },
+    {
+      id: "reclames", label: t("stats_board.claims_title", "Linges en réclamation"), valeur: reclames ? num(reclames.total) : "—",
+      icon: <Wrench size={18} />, couleur: "#f97316", onClick: () => onDetail("reclames"),
+      detail: Number(reclames?.horsServiceSansEtagere) > 0
+        ? <span className="sbl-kpi-warn">{t("stats_board.n_without_shelf", "{{count}} sans étagère", { count: Number(reclames.horsServiceSansEtagere) })}</span>
+        : t("stats_board.see_detail", "Voir le détail"),
+    },
     ...(circuitInfecte ? [
       { id: "bacsInfectes", label: t("dashboard.infected_bins_waiting", "Bacs infectés en attente"), valeur: num(kpis.bacsInfectesEnAttente), icon: <Biohazard size={18} />, couleur: "#dc2626", detail: t("dashboard.infected_bins_waiting_hint", "Collectés ou en réception") },
     ] : []),
@@ -588,6 +602,7 @@ export default function BuanderieStats() {
   const masques = useSetting("dashboard.hiddenKpis") || [];
   const circuitEtablissement = useCircuitInfecte();
   const [refreshing, setRefreshing] = useState(false);
+  const [detail, setDetail] = useState(null); // "manquants" | "reclames"
 
   const actualiser = async () => {
     setRefreshing(true);
@@ -608,7 +623,16 @@ export default function BuanderieStats() {
         <div className="sb-loading"><Layers size={22} /> {t("dashboard.loading")}</div>
       ) : (
         <div className="sb-grid">
-          <RangeeKpis kpis={kpis} incomplets={data?.incomplets} circuitInfecte={circuitInfecte} masques={masques} onIncomplets={() => navigate("/linges?incomplets")} />
+          <RangeeKpis
+            kpis={kpis}
+            incomplets={data?.incomplets}
+            manquants={data?.manquants}
+            reclames={data?.reclames}
+            circuitInfecte={circuitInfecte}
+            masques={masques}
+            onIncomplets={() => navigate("/linges?incomplets")}
+            onDetail={setDetail}
+          />
           <CarteFlux parcours={data?.parcours || []} dist={data?.dist || {}} />
           <CarteJour kpis={kpis} lastUpdate={lastUpdate} loading={loading} refreshSeconds={refreshSeconds} onRefresh={actualiser} refreshing={refreshing} />
           <CarteCollectes collectes={data?.collectes || []} circuitInfecte={circuitInfecte} reference={lastUpdate} />
@@ -619,6 +643,20 @@ export default function BuanderieStats() {
           <CarteStock services={data?.stock || []} />
           <CarteEquipe agents={data?.agents || []} />
         </div>
+      )}
+
+      {detail && (
+        <Modal
+          size="lg"
+          icon={detail === "manquants" ? <PackageX size={20} /> : <Wrench size={20} />}
+          title={detail === "manquants" ? t("stats_board.missing_title", "Linges manquants") : t("stats_board.claims_title", "Linges en réclamation")}
+          subtitle={`${num((detail === "manquants" ? data?.manquants : data?.reclames)?.total)} ${t("dashboard.linens")}`}
+          onClose={() => setDetail(null)}
+        >
+          {detail === "manquants"
+            ? <DetailLingesManquants donnees={data?.manquants} onNaviguer={() => setDetail(null)} />
+            : <DetailLingesReclames donnees={data?.reclames} onNaviguer={() => setDetail(null)} />}
+        </Modal>
       )}
     </Page>
   );

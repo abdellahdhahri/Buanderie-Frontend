@@ -61,6 +61,22 @@ const STANDALONE_PAGES = {
   "/process": "Workflow",
 };
 
+// Rubriques de /parametres/<rubrique> (mêmes clés que ParametresPages)
+const RUBRIQUES_PARAMETRES = {
+  profil: ["settings.tabs.profile", "Profil"],
+  securite: ["settings.tabs.security", "Sécurité"],
+  apparence: ["settings.tabs.appearance", "Apparence"],
+  preferences: ["settings.tabs.preferences", "Préférences"],
+  scan: ["settings.tabs.scan", "Lecture / Scan"],
+  voix: ["settings.tabs.voice", "Assistant vocal"],
+  etiquettes: ["settings.tabs.labels", "Étiquettes"],
+  notifications: ["settings.tabs.notifications", "Notifications"],
+  etablissement: ["settings.tabs.establishment", "Établissement"],
+  integration: ["settings.tabs.integration", "Intégration"],
+  parcours: ["settings.tabs.workflow", "Parcours du linge"],
+  "seuils-blocage": ["settings.tabs.blocked_linens", "Linges bloqués"],
+};
+
 const sectionCrumb = (section) => ({
   key: `navigation.${section.id}`,
   fallback: section.label,
@@ -89,6 +105,10 @@ export function getBreadcrumbTrail(pathname) {
     const section = NAV_ITEMS.find((s) => s.id === id);
     if (section) trail.push(sectionCrumb(section));
     trail.push(pageCrumb(label));
+  } else if (path.startsWith("/parametres/")) {
+    const rubrique = RUBRIQUES_PARAMETRES[path.slice("/parametres/".length)];
+    trail.push(pageCrumb("Paramètres", "/parametres"));
+    if (rubrique) trail.push({ key: rubrique[0], fallback: rubrique[1], path: null });
   } else if (STANDALONE_PAGES[path]) {
     trail.push(pageCrumb(STANDALONE_PAGES[path]));
   } else {

@@ -323,6 +323,10 @@ export default function Authentification() {
             </>
           )}
 
+          <button type="button" className="login-form__secondary" onClick={() => navigate("/etapes")}>
+            ← Retour aux étapes
+          </button>
+
           <div className="login-card__footer">
             SOFTSYS INTERNATIONAL © {new Date().getFullYear()}
           </div>

@@ -17,6 +17,8 @@ const KPIS = [
   { id: "finDeVie", key: "dashboard.end_of_life", fr: "Fin de vie proche" },
   { id: "infection", key: "dashboard.infection_rate", fr: "Taux d'infection" },
   { id: "bacsInfectes", key: "dashboard.infected_bins_waiting", fr: "Bacs infectés en attente" },
+  { id: "manquants", key: "stats_board.missing_title", fr: "Linges manquants" },
+  { id: "reclames", key: "stats_board.claims_title", fr: "Linges en réclamation" },
 ];
 
 const ResetFooter = ({ section, t }) => (

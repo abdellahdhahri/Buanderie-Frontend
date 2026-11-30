@@ -2,7 +2,6 @@ import React from "react";
 import { useTranslation } from "react-i18next";
 import { Eye, Radio, User as UserIcon, Building2 } from "lucide-react";
 import { DataTable, Badge, Code, RowActions, RowButton } from "../../../kit";
-import { useIntegration } from "../../../../hooks/useIntegration";
 import { EtatBadge } from "./EtatBadge";
 import GroupeLavageBadge from "../../../utils/shared/GroupeLavageBadge";
 import { ATTRIBUT_META, useAttributLabel } from "./LingeIncompletsBanner";
@@ -12,23 +11,13 @@ export function LingeTable({
   onRowClick, onDetail, onAssociateRfid, onAssignService, showMissing = false, selection, colonnesMasquees = [],
 }) {
   const { t } = useTranslation();
-  const { modeCubix } = useIntegration();
   const attributLabel = useAttributLabel();
   const aRfid = (l) => l.rfidTag && l.rfidTag !== "";
 
   const toutesColonnes = {
     id: {
       label: t("common.id"),
-      render: (l) => (
-        <>
-          <strong>{l.id}</strong>
-          {l.source === "EXTERNE" && (
-            <span className="kit-tag" title={l.idExterne ? `${t("linge.external_id", "ID externe")} : ${l.idExterne}` : undefined}>
-              {modeCubix ? "CUBIX" : t("integration.imported", "Importé")}
-            </span>
-          )}
-        </>
-      ),
+      render: (l) => <strong>{l.id}</strong>,
     },
     code: {
       label: displayMode === "RFID" ? t("linge.rfid_tag") : t("common.code"),

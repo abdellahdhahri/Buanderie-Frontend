@@ -331,16 +331,7 @@ export default function MachineList() {
   const TABLE_COLUMNS = {
     code: {
       label: t("machines.code"), sortable: true,
-      render: (m) => (
-        <>
-          <Code>{m.code || m.reference}</Code>
-          {m.source === "EXTERNE" && (
-            <span className="kit-tag" title={m.idExterne ? `${t("machines.external_id", "ID externe")} : ${m.idExterne}` : undefined}>
-              {t("integration.imported", "Importé")}
-            </span>
-          )}
-        </>
-      ),
+      render: (m) => <Code>{m.code || m.reference}</Code>,
     },
     designation: { label: t("machines.designation"), sortable: true, render: (m) => <strong>{nomMachine(m)}</strong> },
     marque: { label: t("machines.brand"), sortable: true, render: (m) => m.marque || "—" },
@@ -494,7 +485,6 @@ export default function MachineList() {
                 { label: t("machines.code"), value: selected.code },
                 { label: t("machines.designation"), value: nomMachine(selected) },
                 selected.source && { label: t("machines.source", "Source"), value: selected.source === "EXTERNE" ? t("integration.imported", "Importé") : selected.source },
-                selected.idExterne && { label: t("machines.external_id", "ID externe"), value: selected.idExterne },
                 selected.dateSynchro && { label: t("machines.sync_date", "Dernière synchronisation"), value: formatDateTime(selected.dateSynchro) },
               ].filter(Boolean)} />
             </DetailCard>

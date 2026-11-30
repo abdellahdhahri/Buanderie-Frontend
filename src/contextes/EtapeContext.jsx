@@ -184,6 +184,28 @@ const addPersonnelToEtape = useCallback(async (lingeEtapeId, personnelId) => {
     }
   }, [showAlert, loadEtapes]);
 
+  // Réordonner : ordre = position (1..n) ; seules les étapes dont l'ordre change sont envoyées
+  const reorderEtapes = useCallback(async (liste) => {
+    setLoading(true);
+    try {
+      const aModifier = liste
+        .map((e, i) => ({ etape: e, ordre: i + 1 }))
+        .filter(({ etape, ordre }) => Number(etape.ordre) !== ordre);
+      for (const { etape, ordre } of aModifier) {
+        await updateEtape(etape.id, { ...etape, ordre });
+      }
+      await loadEtapes();
+      showAlert("Succès", "Ordre des étapes mis à jour", "success");
+      return true;
+    } catch (error) {
+      await loadEtapes();
+      showAlert("Erreur", error.message, "error");
+      return false;
+    } finally {
+      setLoading(false);
+    }
+  }, [showAlert, loadEtapes]);
+
   // Supprimer une étape
   const deleteExistingEtape = useCallback(async (id) => {
     setLoading(true);
@@ -246,6 +268,7 @@ const addPersonnelToEtape = useCallback(async (lingeEtapeId, personnelId) => {
     removePersonnelFromEtape,
     createNewEtape,
     updateExistingEtape,
+    reorderEtapes,
     deleteExistingEtape,
     toggleRow,
     searchPersonnel,

@@ -16,6 +16,19 @@ export const POSTE_TO_ROUTE = {
 
 const STORAGE_KEY = "auth";
 
+/**
+ * Vrai si l'agent est celui de la session (déjà affiché dans l'en-tête) :
+ * les écrans n'ont alors pas besoin de le répéter dans leur barre d'outils.
+ */
+export const estAgentSession = (agent) => {
+  const session = getAgent();
+  if (!agent || !session) return false;
+  if (agent.id != null && session.id != null && String(agent.id) === String(session.id)) return true;
+  const codes = (a) => [a.codeBarre, a.matricule, a.login].filter((v) => v != null && v !== "").map(String);
+  const codesSession = codes(session);
+  return codes(agent).some((c) => codesSession.includes(c));
+};
+
   export const getAgent = () => {
   try {
     const data = localStorage.getItem(STORAGE_KEY);

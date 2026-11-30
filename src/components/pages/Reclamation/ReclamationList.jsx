@@ -4,13 +4,15 @@ import { useNavigate } from "react-router-dom";
 import Swal from "../../kit/dialogueApi";
 import { toast } from "sonner";
 import { lireErreur } from "../../../services/integrationService";
-import { WashingMachine, RefreshCw, Pencil, Trash2, RotateCcw, Play, CheckCheck, Ban, Copy, Check, Printer, History, ArrowRight, Flag, Plus } from "lucide-react";
+import { Archive, WashingMachine, RefreshCw, Pencil, Trash2, RotateCcw, Play, CheckCheck, Ban, Copy, Check, Printer, History, ArrowRight, Flag, Plus } from "lucide-react";
 import { ServiceContext } from "../../../contextes/ServiceContext";
 import { useAuth } from "../../../constants/AuthContext";
+import { filtrerParProprietaire } from "../../../utils/proprietaire";
 import { useMachineContext } from "../../../contextes/MachineContext";
 import { TYPES_RECLAMATION_MACHINE, estReclamationMachine, libelleTypeMachine, declarerReclamationMachine } from "../../../services/reclamationMachineService";
 import { getSetting, formatDateTime } from "../../../utils/appSettings";
 import { getCategorieMeta } from "../../../constants/categoriesLinge";
+import { etagereService } from "../../../services/etagereService";
 import { C, Glyph, tint, dot, useRelativeTime } from "../../ui/history-kit";
 import {
   Page, ActionBar, ActionButton, ActionMenu,
@@ -49,7 +51,11 @@ const STATUSES = {
 };
 const STATUS_ORDER = ["OUVERTE", "EN_COURS", "RESOLUE", "FERMEE"];
 
-const EMPTY_FORM = { codeBarre: "", description: "", type: "TROU", categorieLinge: "", agentId: "", codeBarrePersonnel: "" };
+const EMPTY_FORM = { codeBarre: "", description: "", type: "TROU", categorieLinge: "", agentId: "", codeBarrePersonnel: "", codeBarreEtagere: "" };
+
+/** Types qui retirent le linge du circuit (hors service → étagère « hors service ») ; les autres le renvoient en retraitement. */
+const TYPES_RETRAITEMENT = ["TACHE_PERSISTANTE", "MAL_LAVE"];
+const metHorsService = (type) => !!type && !String(type).startsWith("MACHINE_") && !TYPES_RETRAITEMENT.includes(type);
 
 const agentFullName = (a) => (a ? [a.prenom, a.nom].filter(Boolean).join(" ") || a.matricule || `#${a.id}` : "");
 const escapeHtml = (s) => String(s ?? "").replace(/[&<>"']/g, (ch) => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" }[ch]));
@@ -90,7 +96,7 @@ export default function ReclamationList() {
   const navigate = useNavigate();
   const relative = useRelativeTime();
   const { services = [] } = useContext(ServiceContext) || {};
-  const { agent: agentConnecte } = useAuth() || {};
+  const { agent: agentConnecte, auth } = useAuth() || {};
   const { loadMachines, machines = [] } = useMachineContext();
   const [reclamations, setReclamations] = useState([]);
   const [bonsMaintenance, setBonsMaintenance] = useState({});
@@ -106,6 +112,8 @@ export default function ReclamationList() {
   const [copied, setCopied] = useState(false);
   const [showStats, setShowStats] = useState(false);
   const [showColumnSettings, setShowColumnSettings] = useState(false);
+  // Après création : étagère hors service où le linge a été stocké
+  const [rangement, setRangement] = useState(null);
   const pageSize = Number(getSetting("display.pageSize")) || 10;
 
   const fetchReclamations = useCallback(async () => {
@@ -114,14 +122,18 @@ export default function ReclamationList() {
       const response = await fetch(`${API_URL}/api/reclamations`);
       if (response.ok) {
         const data = await response.json();
-        setReclamations(Array.isArray(data) ? data : []);
+        // Administrateur : toutes les réclamations ; agent : seulement celles qu'il a déclarées
+        setReclamations(filtrerParProprietaire(Array.isArray(data) ? data : [], auth, {
+          ids: (r) => [r.personnelId, r.agent?.id, r.agentId],
+          codes: (r) => [r.matriculeAgent, r.codeBarrePersonnel, r.agent?.matricule, r.agent?.codeBarre],
+        }));
       }
     } catch (err) {
       console.error("Erreur réseau:", err);
     } finally {
       setIsLoading(false);
     }
-  }, []);
+  }, [auth]);
 
   useEffect(() => { fetchReclamations(); }, [fetchReclamations]);
 
@@ -229,6 +241,7 @@ export default function ReclamationList() {
         agentId: data.agentId || undefined,
         codeBarrePersonnel: codePersonnel,
         matriculeAgent: codePersonnel,
+        ...(!rec && metHorsService(data.type) && data.codeBarreEtagere?.trim() ? { codeBarreEtagere: data.codeBarreEtagere.trim() } : {}),
       };
       const response = await fetch(rec ? `${API_URL}/api/reclamations/${rec.id}` : `${API_URL}/api/reclamations`, {
         method: rec ? "PUT" : "POST",
@@ -243,9 +256,16 @@ export default function ReclamationList() {
       }
       const saved = await response.json();
       setReclamations((prev) => (rec ? prev.map((r) => (r.id === saved.id ? saved : r)) : [saved, ...prev]));
-      Swal.fire({ title: "✅", text: t(rec ? "reclamations.update_success" : "reclamations.create_success"), icon: "success", timer: 1500, showConfirmButton: false });
       setForm(null);
       fetchReclamations();
+      if (!rec && metHorsService(data.type)) {
+        // Où le linge a-t-il été stocké ? (étagère indiquée ou choisie automatiquement)
+        const code = saved?.linge?.codeBarre || data.codeBarre.trim();
+        const loc = await etagereService.localiser(code).catch(() => null);
+        setRangement({ code, reclamationId: saved?.id, etagere: loc?.etagere || null });
+      } else {
+        Swal.fire({ title: "✅", text: t(rec ? "reclamations.update_success" : "reclamations.create_success"), icon: "success", timer: 1500, showConfirmButton: false });
+      }
     } catch (err) {
       console.error("Erreur:", err);
       Swal.fire({ title: "❌", text: err?.message || t("reclamations.error_text"), icon: "error" });
@@ -709,8 +729,58 @@ export default function ReclamationList() {
               <FormField label={t("reclamations.problem_description")} span>
                 <TextArea value={form.data.description} onChange={(v) => setData({ description: v })} placeholder={t("reclamations.problem_description_placeholder")} rows={4} />
               </FormField>
+              {!form.rec && metHorsService(form.data.type) && (
+                <FormField
+                  label={t("reclamations.other_shelf", "Autre étagère hors service (facultatif)")}
+                  span
+                  hint={t("reclamations.other_shelf_hint", "Laissez vide : le linge est stocké automatiquement sur une étagère hors service disponible.")}
+                >
+                  <input
+                    value={form.data.codeBarreEtagere}
+                    onChange={(e) => setData({ codeBarreEtagere: e.target.value.toUpperCase() })}
+                    placeholder={t("reclamations.scan_shelf", "Scannez le code-barres de l'étagère")}
+                    onKeyDown={(e) => e.key === "Enter" && e.preventDefault()}
+                  />
+                </FormField>
+              )}
             </FormGrid>
           </form>
+        </Modal>
+      )}
+
+      {rangement && (
+        <Modal
+          size="sm"
+          icon={<Archive size={22} />}
+          title={t("reclamations.create_success")}
+          subtitle={rangement.reclamationId ? `#${rangement.reclamationId} · ${rangement.code}` : rangement.code}
+          onClose={() => setRangement(null)}
+          footer={(
+            <>
+              {rangement.etagere && (
+                <Button variant="secondary" onClick={() => { setRangement(null); navigate(`/etageres?etagere=${rangement.etagere.id}`); }}>
+                  {t("linge.storage.see_content", "Voir le contenu")}
+                </Button>
+              )}
+              <Button onClick={() => setRangement(null)} autoFocus>{t("common.close")}</Button>
+            </>
+          )}
+        >
+          {rangement.etagere ? (
+            <div style={{ display: "flex", alignItems: "center", gap: 12, padding: 14, borderRadius: 12, background: "#0794a412", border: "1px solid #0794a440" }}>
+              <Archive size={26} color="#0794a4" />
+              <div>
+                <small style={{ color: "#64748b" }}>{t("reclamations.stored_on_out_of_service", "Stocké sur l'étagère hors service")}</small>
+                <strong style={{ display: "block", fontSize: 20 }}>{rangement.etagere.code}</strong>
+                {rangement.etagere.codeBarre && <small style={{ color: "#64748b" }}>{rangement.etagere.codeBarre}</small>}
+              </div>
+            </div>
+          ) : (
+            <div role="alert" style={{ display: "flex", alignItems: "center", gap: 10, padding: 14, borderRadius: 12, background: "#f59e0b14", border: "1px solid #f59e0b55", color: "#b45309", fontWeight: 600 }}>
+              <Archive size={22} />
+              {t("reclamations.no_out_of_service_shelf", "Aucune étagère hors service disponible : le linge n'est rangé sur aucune étagère.")}
+            </div>
+          )}
         </Modal>
       )}
 

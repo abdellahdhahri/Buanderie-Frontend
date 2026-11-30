@@ -28,9 +28,11 @@ export const login = async (loginValue, password) => {
 
   return await response.json();
 };
-export const loginWithBadge = async (codeBarre) => {
+export const loginWithBadge = async (codeBarre, etapeId = null) => {
+  const params = new URLSearchParams({ codeBarre });
+  if (etapeId != null) params.set("etapeId", String(etapeId));
   const response = await fetch(
-    `${API_URL}/api/auth/login/badge?codeBarre=${encodeURIComponent(codeBarre)}`,
+    `${API_URL}/api/auth/login/badge?${params}`,
     {
       method: "POST",
       headers: {

@@ -15,7 +15,8 @@ import "./StockageArsenal.css";
 import "./StockageArsenalV2.css";
 
 const TABS = [
-  { id: "rangement", Icon: PackageCheck, needsArsenal: true },
+  // La réception choisit son arsenal à l'étape « emplacement », après la remise
+  { id: "rangement", Icon: PackageCheck, needsArsenal: false },
   { id: "stock", Icon: Boxes, needsArsenal: true },
   { id: "localiser", Icon: MapPin, needsArsenal: false },
 ];
@@ -96,13 +97,15 @@ export default function StockageArsenal() {
     <Page className="sa-page rc sa-v2">
       <div className="rc-toolbar">
         <div className="rc-head__right">
-          {arsenal && <span className="rc-mode"><i /> {arsenal.designation} · {emplacements.length} {t("stockageArsenal.shelves", "étagères")}</span>}
+          {arsenal && currentTab.needsArsenal && <span className="rc-mode"><i /> {arsenal.designation} · {emplacements.length} {t("stockageArsenal.shelves", "étagères")}</span>}
           <button type="button" className="rc-btn" disabled={loadingArsenaux} onClick={loadArsenaux}>
             <RefreshCw size={15} className={loadingArsenaux ? "animate-spin" : ""} /> {t("common.refresh")}
           </button>
-          <button type="button" className="rc-btn" disabled={!arsenal} onClick={() => setArsenal(null)}>
-            <ArrowLeftRight size={15} /> {t("stockageArsenal.change_arsenal")}
-          </button>
+          {currentTab.needsArsenal && (
+            <button type="button" className="rc-btn" disabled={!arsenal} onClick={() => setArsenal(null)}>
+              <ArrowLeftRight size={15} /> {t("stockageArsenal.change_arsenal")}
+            </button>
+          )}
         </div>
       </div>
 
@@ -118,11 +121,10 @@ export default function StockageArsenal() {
         <ArsenalPicker arsenaux={arsenaux} loading={loadingArsenaux} onSelect={setArsenal} />
       )}
 
-      {arsenal && (
-        <div style={{ display: tab === "rangement" ? "block" : "none", width: "100%" }}>
-          <RangementArsenal key={arsenal.id} arsenal={arsenal} emplacements={emplacements} />
-        </div>
-      )}
+      {/* Toujours monté : changer d'onglet ne perd ni le badge ni les linges déjà reçus */}
+      <div style={{ display: tab === "rangement" ? "block" : "none", width: "100%" }}>
+        <RangementArsenal arsenaux={arsenaux} loadingArsenaux={loadingArsenaux} />
+      </div>
       {arsenal && tab === "stock" && <StockArsenalView key={arsenal.id} arsenal={arsenal} />}
       {tab === "localiser" && <LocaliserLinge />}
     </Page>

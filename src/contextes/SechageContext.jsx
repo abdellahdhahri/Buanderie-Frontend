@@ -4,6 +4,7 @@ import { useAuth } from "../constants/AuthContext";
 import { listerBacsTri, versBacTri, scannerBacPourCycle, demarrerCycleBac, ajouterBacAuCycle } from "../services/bacTriService";
 
 
+import { toast } from "sonner";
 const API_URL = import.meta.env.VITE_API_URL || 'http://localhost:8082';
 const API_BASE = `${API_URL}/api`;
 
@@ -11,7 +12,7 @@ export const SechageContext = createContext();
 export const useSechage = () => useContext(SechageContext);
 
 export function SechageProvider({ children }) {
-  const { showAlert, showConfirm } = useModal();
+  const { showAlert } = useModal();
   const { verifierHabilitation } = useAuth();
 
   const [agent,            setAgent]            = useState(null);
@@ -69,12 +70,11 @@ const identifierAgent = useCallback(async (codeOrAgent) => {
       if (!r.ok) { showAlert("❌ Machine introuvable", code, "error"); return false; }
       const m = await r.json();
       if (m.type !== "SECHEUR" && m.type !== "LAVEUR_SECHEUR") {
-        showAlert("⚠️ Machine incompatible",
-          `[${code}] est de type ${m.type}. Utilisez un SECHEUR.`, "warning");
+        toast.warning("⚠️ Machine incompatible", { description: `[${code}] est de type ${m.type}. Utilisez un SECHEUR.` });
         return false;
       }
       if (m.etat === "EN_COURS") {
-        showAlert("⚠️ Machine occupée", `${code} est déjà en cours.`, "warning");
+        toast.warning("⚠️ Machine occupée", { description: `${code} est déjà en cours.` });
         return false;
       }
       setMachine(m); setEtape("LOTS"); await chargerLots(); return true;
@@ -119,7 +119,7 @@ const setAgentDirect = useCallback((agentData) => {
     try {
       const codeBac = code.trim();
       if (lotsSelectionnes.find(ls => ls.lot.codeLot === codeBac)) {
-        showAlert("⚠️ Déjà ajouté", `Le bac ${codeBac} est déjà dans le chargement.`, "info"); return;
+        toast.info("⚠️ Déjà ajouté", { description: `Le bac ${codeBac} est déjà dans le chargement.` }); return;
       }
       let lotInfo;
       try {
@@ -152,11 +152,8 @@ const setAgentDirect = useCallback((agentData) => {
 
   const demarrerSechage = useCallback(async (poidsTotal) => {
     if (!lotsSelectionnes.length) {
-      showAlert("⚠️ Aucun bac", "Sélectionnez au moins un bac.", "warning"); return;
+      toast.warning("⚠️ Aucun bac", { description: "Sélectionnez au moins un bac." }); return;
     }
-    const ok = await showConfirm("Démarrer le séchage",
-      `${lotsSelectionnes.length} bac(s) — ${poidsTotal.toFixed(1)} kg\nMachine : ${machine?.code}`, "question");
-    if (!ok) return;
     verifierHabilitation("sechage");
     setLoading(true);
     try {
@@ -181,18 +178,16 @@ const setAgentDirect = useCallback((agentData) => {
         try {
           await ajouterBacAuCycle("sechage", cycle.id, ls.lot.codeLot, ls.lot.poidsCharge ?? ls.lot.poidsBalance);
         } catch (errAjout) {
-          showAlert(`Bac ${ls.lot.codeLot}`, errAjout.message, "warning");
+          toast.warning(`Bac ${ls.lot.codeLot}`, { description: errAjout.message });
         }
       }
       setEtape("EN_COURS");
-      showAlert("🌬️ Séchage démarré", `Cycle #${cycle.id} en cours`, "success");
+      toast.success("🌬️ Séchage démarré", { description: `Cycle #${cycle.id} en cours` });
     } catch(err) { showAlert("❌ Erreur", err.message, "error"); }
     finally { setLoading(false); }
-  }, [lotsSelectionnes, machine, agent, showAlert, showConfirm, verifierHabilitation]);
+  }, [lotsSelectionnes, machine, agent, showAlert, verifierHabilitation]);
 
   const terminerSechage = useCallback(async () => {
-    const ok = await showConfirm("Fin du séchage", `Terminer le cycle #${cycleId} ?`, "question");
-    if (!ok) return;
     setLoading(true);
     try {
       const r = await fetch(`${API_BASE}/sechage/${cycleId}/finish`, { method: "PUT" });
@@ -203,10 +198,10 @@ const setAgentDirect = useCallback((agentData) => {
         throw new Error(msg || "Erreur fin de cycle");
       }
       setEtape("TERMINE"); setCycleInfo(null);
-      showAlert("✅ Séchage terminé", `Cycle #${cycleId} — linges SECHE`, "success");
+      toast.success("✅ Séchage terminé", { description: `Cycle #${cycleId} — linges SECHE` });
     } catch(err) { showAlert("❌ Erreur", err.message, "error"); }
     finally { setLoading(false); }
-  }, [cycleId, showAlert, showConfirm]);
+  }, [cycleId, showAlert]);
 
   const nouveauCycle = useCallback(() => {
     setMachine(null); setLotsSelectionnes([]); setCycleId(null); setCycleInfo(null); setEtape("MACHINE");

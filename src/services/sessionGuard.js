@@ -36,7 +36,7 @@ export const viderSession = async () => {
   sessionEnCours = true;
   await appelerLogout(lireToken());
   effacerSession();
-  if (window.location.pathname !== "/auth") window.location.href = "/auth";
+  if (!["/auth", "/etapes"].includes(window.location.pathname)) window.location.href = "/etapes";
 };
 
 const urlDe = (input) => (typeof input === "string" ? input : input?.url || String(input || ""));

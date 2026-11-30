@@ -15,6 +15,7 @@ const DESCRIPTIONS = {
   "/programme": "Programmes de lavage et séchage",
   "/produits-nettoyage": "Lessives et produits utilisés",
   "/arsenal": "Arsenaux et emplacements",
+  "/etageres": "Étagères de la buanderie par service",
   "/agents": "Personnel et badges",
   "/affectation-agents": "Agents par étape du circuit",
 };

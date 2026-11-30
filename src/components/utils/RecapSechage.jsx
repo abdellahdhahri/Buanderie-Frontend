@@ -4,11 +4,12 @@ import { Wind, Play, Square, X, Layers, Loader2, AlertTriangle, Sparkles } from 
 import { useSechage } from "../../contextes/SechageContext";
 import { machineBloquee } from "../../services/reclamationMachineService";
 import { CarteCycle } from "../pages/Lavage/AtelierParts";
+import { Draggable, DropZone } from "./shared/DragDrop";
 
 export default function RecapSechage() {
   const { t } = useTranslation();
   const {
-    machine, lotsSelectionnes, retirerLot, poidsTotal, pctCharge,
+    machine, lotsSelectionnes, retirerLot, scannerLot, poidsTotal, pctCharge,
     etape, cycleId, cycleInfo, demarrerSechage, terminerSechage, loading,
   } = useSechage();
 
@@ -18,7 +19,16 @@ export default function RecapSechage() {
   const present = (v) => v != null && v !== "" && v !== "—";
 
   return (
-    <aside className="lv-recap" aria-label={t("recap_sechage.title", "Chargement séchoir")}>
+    <DropZone
+      as="aside"
+      id="sechage-chargement"
+      accepts={["bac-sechage"]}
+      disabled={etape !== "LOTS"}
+      onDrop={(lot) => scannerLot(lot.codeLot, poidsTotal)}
+      label={t("recap_sechage.drop_here", "Déposer ici pour charger le séchoir")}
+      className="lv-recap"
+      aria-label={t("recap_sechage.title", "Chargement séchoir")}
+    >
       <header className="lv-recap__head">
         <h3><Wind size={16} /> {t("recap_sechage.title", "Chargement séchoir")}</h3>
         <span className="lv-count">{lotsSelectionnes.length}</span>
@@ -72,7 +82,15 @@ export default function RecapSechage() {
       ) : (
         <ul className="lv-recap__list">
           {lotsSelectionnes.map(({ lot, scanInfo }) => (
-            <li key={lot.codeLot}>
+            <Draggable
+              as="li"
+              key={lot.codeLot}
+              type="bac-sechage-charge"
+              data={lot}
+              disabled={etape !== "LOTS"}
+              poigneeLabel={t("recap_chargement.drag_out", "Glisser hors du chargement pour retirer")}
+              apercu={<span className="dd-chip is-retrait"><X size={14} /> {lot.codeLot}</span>}
+            >
               <div>
                 <strong>{lot.codeLot}</strong>
                 <small>
@@ -91,7 +109,7 @@ export default function RecapSechage() {
                   <X size={15} />
                 </button>
               )}
-            </li>
+            </Draggable>
           ))}
         </ul>
       )}
@@ -137,6 +155,6 @@ export default function RecapSechage() {
           </button>
         )}
       </div>
-    </aside>
+    </DropZone>
   );
 }

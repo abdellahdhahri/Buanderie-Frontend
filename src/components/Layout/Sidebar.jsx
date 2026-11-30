@@ -7,6 +7,7 @@ import { useAuth } from "../../constants/AuthContext";
 import { IconLogout } from "./sidebarIcons";
 import { NAV_ITEMS, filterNavByPrivileges, filtrerParEtapes, sansCircuitInfecte } from "../../constants/navigation";
 import { useEtapes } from "../../hooks/useEtapes";
+import { estSessionEtape, filtrerMenuEtape } from "../../constants/sessionEtape";
 
 export function Sidebar({ sidebarOpen, setSidebarOpen }) {
   const [openSubmenu, setOpenSubmenu] = useState(null);
@@ -15,7 +16,7 @@ export function Sidebar({ sidebarOpen, setSidebarOpen }) {
   const navigate = useNavigate();
   const { t } = useTranslation();
   const { pathname: currentPath } = useLocation();
-  const { privileges = [], logout } = useAuth();
+  const { auth, privileges = [], logout } = useAuth();
   const establishment = useEstablishment();
   const { estActive } = useEtapes();
 
@@ -23,10 +24,11 @@ export function Sidebar({ sidebarOpen, setSidebarOpen }) {
   const childLabel = (child) => t(`navigation.${child.label}`, child.label);
   const samePath = (a, b) => !!a && !!b && a.toLowerCase() === b.toLowerCase();
 
-  const navItems = filterNavByPrivileges(
-    filtrerParEtapes(establishment.circuitInfecte ? NAV_ITEMS : sansCircuitInfecte(NAV_ITEMS), estActive),
-    privileges
-  );
+  const menuEtablissement = filtrerParEtapes(establishment.circuitInfecte ? NAV_ITEMS : sansCircuitInfecte(NAV_ITEMS), estActive);
+  // Session badge sur une étape : menu des étapes habilitées, sans privilèges LIG
+  const navItems = estSessionEtape(auth)
+    ? filtrerMenuEtape(menuEtablissement, auth)
+    : filterNavByPrivileges(menuEtablissement, privileges);
 
   const terme = recherche.trim().toLowerCase();
   const visibleNavItems = !terme ? navItems : navItems
@@ -68,7 +70,7 @@ export function Sidebar({ sidebarOpen, setSidebarOpen }) {
 
   const handleLogout = async () => {
     await logout();
-    navigate("/auth", { replace: true });
+    navigate("/etapes", { replace: true });
   };
 
   const ajusterPopup = (el) => {

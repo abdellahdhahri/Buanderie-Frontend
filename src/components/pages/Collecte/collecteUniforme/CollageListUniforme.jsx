@@ -15,12 +15,13 @@ import {
 import { getCategorieMeta } from "../../../../constants/categoriesLinge";
 
 
+import { toast } from "sonner";
 /* ═══════════════════════════════════════════════════════════════════════════
    PAGE PRINCIPALE
    ═══════════════════════════════════════════════════════════════════════════ */
 function CollageListUniformeInner() {
   const { t } = useTranslation();
-  const { showAlert, showConfirm } = useModal();
+  const { showAlert } = useModal();
 
   const [etape, setEtape] = useState("BADGE");
   const [agent, setAgent] = useState(null);
@@ -143,17 +144,9 @@ function CollageListUniformeInner() {
       setTimeout(() => setScanStatus(null), 3000);
 
       if (res.estInfecte) {
-        showAlert(
-          t('collecte_uniforme.infectious_contact'),
-          `${res.personnelNom} — ${res.infoInfection || t('collecte_uniforme.potentially_infected')}`,
-          "warning"
-        );
+        toast.warning(t('collecte_uniforme.infectious_contact'), { description: `${res.personnelNom} — ${res.infoInfection || t('collecte_uniforme.potentially_infected')}` });
       } else {
-        showAlert(
-          t('collecte_uniforme.doctor_identified'),
-          `${res.personnelNom} — ${res.nbUniformes} ${t('collecte_uniforme.uniforms')}`,
-          "success"
-        );
+        toast.success(t('collecte_uniforme.doctor_identified'), { description: `${res.personnelNom} — ${res.nbUniformes} ${t('collecte_uniforme.uniforms')}` });
       }
     } catch (e) {
       setScanStatus({ loading: false, success: null, error: e.message });
@@ -172,14 +165,14 @@ function CollageListUniformeInner() {
       return;
     }
     if (u.statut) {
-      showAlert(t('collecte_uniforme.already_processed'), u.codeBarre, "info");
+      toast.info(t('collecte_uniforme.already_processed'), { description: u.codeBarre });
       return;
     }
     setUniformeEnCours(u);
     if (u.estInfecte) {
-      showAlert(t('collecte_uniforme.infected_uniform'), t('collecte_uniforme.scan_red_bin'), "warning");
+      toast.warning(t('collecte_uniforme.infected_uniform'), { description: t('collecte_uniforme.scan_red_bin') });
     } else {
-      showAlert(t('collecte_uniforme.clean_uniform'), t('collecte_uniforme.scan_white_bin'), "success");
+      toast.success(t('collecte_uniforme.clean_uniform'), { description: t('collecte_uniforme.scan_white_bin') });
     }
   }, [showAlert, t]);
 
@@ -207,17 +200,9 @@ function CollageListUniformeInner() {
       setTimeout(() => setScanStatus(null), 2000);
 
       if (res.statut === "INFECTE") {
-        showAlert(
-          t('collecte_uniforme.red_bin'),
-          `${uniformeEnCours.codeBarre} → ${t('collecte_uniforme.red_bin')}`,
-          "warning"
-        );
+        toast.warning(t('collecte_uniforme.red_bin'), { description: `${uniformeEnCours.codeBarre} → ${t('collecte_uniforme.red_bin')}` });
       } else {
-        showAlert(
-          t('collecte_uniforme.white_bin'),
-          `${uniformeEnCours.codeBarre} → ${t('collecte_uniforme.white_bin')}`,
-          "success"
-        );
+        toast.success(t('collecte_uniforme.white_bin'), { description: `${uniformeEnCours.codeBarre} → ${t('collecte_uniforme.white_bin')}` });
       }
     } catch (e) {
       setScanStatus({ loading: false, success: null, error: e.message });
@@ -237,7 +222,7 @@ function CollageListUniformeInner() {
     try {
       await apiCall(`/api/collecte/uniforme/${collecteRef.current?.id}/manquant`, { lingeId: u.lingeId });
       majUniforme(u.lingeId, "MANQUANT");
-      showAlert(t('collecte_uniforme.missing'), u.codeBarre, "warning");
+      toast.warning(t('collecte_uniforme.missing'), { description: u.codeBarre });
     } catch (e) {
       showAlert(t('common.error'), e.message, "error");
     } finally {
@@ -246,32 +231,20 @@ function CollageListUniformeInner() {
   }, [showAlert, majUniforme, t]);
 
   const handleCloturer = useCallback(async () => {
-    const nonTr = collecte?.uniformes?.filter(u => !u.statut) || [];
-    if (nonTr.length > 0) {
-      const ok = await showConfirm(
-        t('collecte_uniforme.close'),
-        `${nonTr.length} ${t('collecte_uniforme.unprocessed')}. ${t('collecte_uniforme.close_confirm')}`,
-        "question"
-      );
-      if (!ok) return;
-    }
+    // Clôture directe, sans confirmation (écran de process).
     setLoading(true);
     try {
       const res = await apiCall(`/api/collecte/uniforme/${collecte.id}/cloturer`);
       setResume(res);
       setUniformeEnCours(null);
       setEtape("RESUME");
-      showAlert(
-        t('collecte_uniforme.collection_closed'),
-        `${collecte.personnelNom} — ${res.nbBlancs} ${t('collecte_uniforme.white')}, ${res.nbInfectes} ${t('collecte_uniforme.infected')}`,
-        "success"
-      );
+      toast.success(t('collecte_uniforme.collection_closed'), { description: `${collecte.personnelNom} — ${res.nbBlancs} ${t('collecte_uniforme.white')}, ${res.nbInfectes} ${t('collecte_uniforme.infected')}` });
     } catch (e) {
       showAlert(t('common.error'), e.message, "error");
     } finally {
       setLoading(false);
     }
-  }, [collecte, showAlert, showConfirm, t]);
+  }, [collecte, showAlert, t]);
 
   const handleScan = useCallback(async (code) => {
     setScanVal("");

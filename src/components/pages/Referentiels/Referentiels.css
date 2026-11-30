@@ -7,7 +7,7 @@
 .ref-card h3 { margin: 0; font-size: 1.15rem; font-weight: 700; color: #1e293b; }
 .ref-card p { margin: 0; font-size: .84rem; color: #64748b; line-height: 1.4; }
 
-.ref-bar { display: flex; flex-wrap: wrap; gap: 8px; margin-bottom: 14px; }
+.ref-bar { display: flex; flex-wrap: wrap; gap: 8px; }
 .ref-chip { display: inline-flex; align-items: center; gap: 8px; height: 40px; padding: 6px 14px; border-radius: 12px; background: rgba(255, 255, 255, .95); border: 1px solid rgba(226, 232, 240, .95); box-shadow: 0 1px 4px rgba(0, 0, 0, .04); color: #334155; font-size: .82rem; font-weight: 600; white-space: nowrap; text-decoration: none; transition: border-color .2s ease, box-shadow .2s ease, background .2s ease; }
 .ref-chip:hover { background: #fff; border-color: #087082; box-shadow: 0 3px 8px rgba(8, 112, 130, .15); }
 .ref-chip__icon { width: 26px; height: 26px; display: inline-flex; align-items: center; justify-content: center; border-radius: 6px; background: rgba(8, 112, 130, .1); color: #087082; flex-shrink: 0; }

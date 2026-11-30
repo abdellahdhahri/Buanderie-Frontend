@@ -3,6 +3,7 @@ import React, { createContext, useContext, useState, useCallback, useEffect } fr
 import { useModal } from "./ModalContext";
 import { getAgent, isAgentConnected } from "../services/agentService";
 
+import { toast } from "sonner";
 const API_URL = import.meta.env.VITE_API_URL || "http://localhost:8082";
 
 export const StockageContext = createContext();
@@ -54,7 +55,7 @@ export function StockageProvider({ children }) {
         };
         setAgent(ag);
         setMessageStatut(`Agent ${ag.nomPrenom} connecté`);
-        showAlert("Agent identifié", `✅ ${ag.nomPrenom} (${ag.codeBarre})`, "success");
+        toast.success("Agent identifié", { description: `✅ ${ag.nomPrenom} (${ag.codeBarre})` });
         return true;
       }
       showAlert("Agent introuvable", `❌ L'agent [${code}] n'existe pas.`, "error");
@@ -95,7 +96,7 @@ export function StockageProvider({ children }) {
     }
 
     if (!currentAgent) {
-      showAlert("Agent requis", "Scannez votre badge d'abord.", "warning");
+      toast.warning("Agent requis", { description: "Scannez votre badge d'abord." });
       return;
     }
 
@@ -173,7 +174,7 @@ export function StockageProvider({ children }) {
           try { msg = JSON.parse(txt).message || txt; } catch {}
           throw new Error(msg);
         }
-        showAlert("⚠️ Réclamation créée", `${typeReclamation.label} signalé pour ${currentItem.codeBarre}`, "warning");
+        toast.warning("⚠️ Réclamation créée", { description: `${typeReclamation.label} signalé pour ${currentItem.codeBarre}` });
         setReclamationCreee(true);
         setMessageStatut(`⚠️ Réclamation créée: ${typeReclamation.label}`);
         setDialogueItem(null);
@@ -197,7 +198,7 @@ export function StockageProvider({ children }) {
         try { msg = JSON.parse(txt).message || txt; } catch {}
         throw new Error(msg);
       }
-      showAlert("✅ Stockage réussi", `Linge ${currentItem.codeBarre} stocké avec succès`, "success");
+      toast.success("✅ Stockage réussi", { description: `Linge ${currentItem.codeBarre} stocké avec succès` });
       setMessageStatut(`✅ Linge ${currentItem.codeBarre} stocké`);
       setDialogueItem(null);
 

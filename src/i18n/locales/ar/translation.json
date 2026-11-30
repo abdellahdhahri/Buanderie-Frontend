@@ -1,6 +1,17 @@
 {
-  "groupe_lavage": {"label": "المجموعة", "BLANC": "أبيض", "COULEUR": "ملوّن", "libre": "حر", "aucun": "لا شيء", "programme_groupe": "برنامج المجموعة"},
-  "origine_programme": {"GROUPE": "برنامج المجموعة", "DEFAUT": "البرنامج الافتراضي", "CATEGORIE": "برنامج الفئة"},
+  "groupe_lavage": {
+    "label": "المجموعة",
+    "BLANC": "أبيض",
+    "COULEUR": "ملوّن",
+    "libre": "حر",
+    "aucun": "لا شيء",
+    "programme_groupe": "برنامج المجموعة"
+  },
+  "origine_programme": {
+    "GROUPE": "برنامج المجموعة",
+    "DEFAUT": "البرنامج الافتراضي",
+    "CATEGORIE": "برنامج الفئة"
+  },
   "common": {
     "next": "التالي",
     "previous": "السابق",
@@ -138,8 +149,11 @@
     "main_menu": "القائمة الرئيسية",
     "Chargement (pesée)": "التحميل (الوزن)",
     "Linges bloqués": "القطع المعطلة",
-    "Bacs de tri": "Bacs de tri",
-    "Lots infectés": "Lots infectés"
+    "Bacs de tri": "حاويات الفرز",
+    "Lots infectés": "الدفعات الملوثة",
+    "Vue d'ensemble": "نظرة عامة",
+    "Produits de nettoyage": "مواد التنظيف",
+    "Affectation des agents": "تعيين الموظفين"
   },
   "nav": {
     "dashboard": "لوحة التحكم",
@@ -591,6 +605,12 @@
     "empty_search_hint": "جرّب رمزًا آخر أو أزل فلتر القسم."
   },
   "etapes": {
+    "reorder": "إعادة الترتيب",
+    "reorder_title": "إعادة ترتيب المراحل",
+    "reorder_hint": "اسحب المراحل من المقبض أو استخدم الأسهم",
+    "drag_handle": "اسحب للتحريك",
+    "move_up": "إلى الأعلى",
+    "move_down": "إلى الأسفل",
     "title": "إدارة المراحل",
     "subtitle": "إدارة مراحل العملية والموظفين المرتبطين",
     "new_step": "مرحلة جديدة",
@@ -1276,6 +1296,8 @@
     "already_received_text": "تم استلام الحاوية {{code}} مسبقاً"
   },
   "tri": {
+    "drag_linen": "اسحب الغسيل إلى حاوية",
+    "drop_here": "أفلت هنا",
     "welcome_title": "سجّل الدخول لبدء الفرز",
     "scan_title": "منطقة المسح",
     "choose_lot_hint_one": "{{count}} دفعة مناسبة: اضغط عليها لوضع القطعة.",
@@ -1414,6 +1436,8 @@
     "bac_hint": "امسح الصندوق المُلَوَّث المراد تطهيره."
   },
   "lavage": {
+    "drag_handle": "اسحب إلى الحمولة",
+    "drop_to_unload": "أفلت هنا للإزالة من الحمولة",
     "title": "محطة الغسيل",
     "agent": "الموظف",
     "no_agent_connected": "لا يوجد موظف متصل",
@@ -1568,6 +1592,7 @@
     "choose_program_dryer": "برنامج التجفيف"
   },
   "sechage": {
+    "drag_handle": "اسحب إلى المجفف",
     "title": "محطة التجفيف",
     "agent": "الموظف",
     "no_agent_connected": "لا يوجد موظف متصل",
@@ -1687,7 +1712,7 @@
         "badge": "موظفين"
       }
     },
-    "keyboard_hint": "المس بطاقة أو اضغط 1 أو 2 أو 3"
+    "keyboard_hint": "المس بطاقة أو اضغط 1 أو 2"
   },
   "distribution_chambre": {
     "title": "التوزيع — الغرفة",
@@ -2567,6 +2592,7 @@
     "title": "لوحة تحكم المغسلة",
     "welcome": "مرحباً بك في مساحة إدارة المغسلة الخاصة بك",
     "descriptions": {
+      "parametres": "تكوين الحساب والمؤسسة والتكامل ومسار المفروشات",
       "rh": "إدارة وتتبع جميع عمليات المغسلة",
       "processus": "مسار المفروشات ومسح خطوة للانتقال إليها مباشرة",
       "params": "تكوين وإدارة المعلمات والبيانات الأساسية",
@@ -2600,6 +2626,7 @@
     "empty_text": "لا توجد إشعارات غير مقروءة",
     "loading": "جارٍ التحميل...",
     "types": {
+      "ECART_RECEPTION": "فارق في الاستلام",
       "RECLAMATION": "شكوى",
       "FIN_DE_VIE": "نهاية الصلاحية",
       "STOCK_UNIFORME": "المخزون",
@@ -2845,7 +2872,19 @@
       "workflow": "مسار البياضات",
       "workflow_hint": "المراحل النشطة وتسلسلها",
       "blocked_linens": "القطع المعطلة",
-      "blocked_linens_hint": "المدة القصوى المسموح بها لكل حالة"
+      "blocked_linens_hint": "المدة القصوى المسموح بها لكل حالة",
+      "profile": "الملف الشخصي",
+      "profile_hint": "معلوماتك",
+      "security": "الأمان",
+      "security_hint": "كلمة المرور والجلسة",
+      "appearance": "المظهر",
+      "appearance_hint": "السمة واللغة",
+      "notifications": "الإشعارات",
+      "notifications_hint": "التنبيهات والتفضيلات",
+      "establishment": "المؤسسة",
+      "establishment_hint": "الهوية، الشعار، اللون",
+      "integration": "التكامل",
+      "integration_hint": "الأقسام، الموظفون، البياضات، الآلات"
     },
     "scan": {
       "title": "طريقة تعريف قطع الغسيل",
@@ -3027,11 +3066,27 @@
       "session_title": "الجلسة",
       "session_desc": "الجهاز المتصل حاليًا بحسابك.",
       "this_device": "هذا الجهاز",
-      "logout": "تسجيل الخروج"
+      "logout": "تسجيل الخروج",
+      "connected_as": "متصل باسم {{login}}",
+      "rule_length": "8 أحرف على الأقل",
+      "rule_upper": "حرف كبير واحد",
+      "rule_digit": "رقم واحد",
+      "rule_special": "رمز خاص واحد",
+      "strength_weak": "ضعيفة",
+      "strength_fair": "متوسطة",
+      "strength_good": "جيدة",
+      "strength_strong": "ممتازة"
     },
     "open_all": "فتح الكل",
     "close_all": "إغلاق الكل",
-    "autosave": "يتم حفظ الإعدادات تلقائيًا."
+    "autosave": "يتم حفظ الإعدادات تلقائيًا.",
+    "hub": {
+      "subtitle": "اختر القسم المراد ضبطه.",
+      "account": "الحساب ومحطة العمل",
+      "account_hint": "ملفك الشخصي وأمانك وتفضيلات الاستخدام",
+      "admin": "المؤسسة والإدارة",
+      "admin_hint": "الهوية، التكامل، مسار البياضات والعتبات"
+    }
   },
   "modal": {
     "fields_count": "{{count}} حقول",
@@ -3065,9 +3120,92 @@
       "colorBand": "شريط اللون",
       "logo": "شعار المؤسسة",
       "establishment": "اسم المؤسسة"
+    },
+    "layout": "التخطيط",
+    "layout_hint": "اسحب العناصر في المعاينة، وغيّر حجمها من الزاوية، أو استخدم أسهم لوحة المفاتيح.",
+    "width": "العرض",
+    "height": "الارتفاع",
+    "font_size": "الخط",
+    "reset_block": "إعادة تعيين العنصر",
+    "select_block": "اختر عنصرًا لضبط موضعه وحجمه وخطه.",
+    "reset_layout": "إعادة تعيين التخطيط",
+    "block": {
+      "logo": "الشعار",
+      "header": "الترويسة",
+      "date": "التاريخ",
+      "info": "المعلومات",
+      "barcode": "الرمز الشريطي",
+      "codeText": "الرمز مكتوباً",
+      "establishment": "المؤسسة"
+    },
+    "fields": {
+      "linge": {
+        "categorie": "الفئة",
+        "service": "القسم",
+        "poids": "الوزن",
+        "rfid": "وسم RFID",
+        "porteur": "الحامل"
+      },
+      "bac": {
+        "reference": "المرجع",
+        "type": "النوع",
+        "service": "القسم"
+      },
+      "machine": {
+        "designation": "التسمية / العلامة",
+        "capacite": "السعة",
+        "categorie": "نوع الآلة"
+      },
+      "chambre": {
+        "chambre": "الغرفة",
+        "service": "القسم"
+      },
+      "lit": {
+        "chambre": "الغرفة",
+        "description": "الوصف"
+      },
+      "arsenal": {
+        "nom": "الاسم",
+        "service": "القسم"
+      },
+      "etape": {
+        "nom": "المرحلة",
+        "zone": "المنطقة",
+        "ordre": "الترتيب"
+      },
+      "immobilisation": {
+        "designation": "التسمية",
+        "etat": "الحالة"
+      },
+      "default": {
+        "designation": "التسمية"
+      }
     }
   },
   "stockageArsenal": {
+    "scan_all_title": "التسليم {{numero}}: امسح كل القطع",
+    "scanned_one": "تم مسح {{code}}",
+    "scanned_count": "{{count}} ممسوحة / {{total}} منتظرة",
+    "scanned_linges": "القطع الممسوحة",
+    "remove_scan": "حذف هذا المسح",
+    "finish_scan": "إنهاء المسح",
+    "comparison_title": "المقارنة — التسليم {{numero}}",
+    "cmp_ok": "مطابقة",
+    "cmp_incorrect": "خاطئة",
+    "cmp_missing": "مفقودة",
+    "back_to_comparison": "العودة إلى المقارنة",
+    "scan_linge_placeholder": "امسح قطعة…",
+    "already_scanned": "{{code}} ممسوحة مسبقًا",
+    "linge_incorrect": "قطعة خاطئة: {{code}} ليست من التسليم {{numero}}.",
+    "incorrect_title": "قطع خاطئة",
+    "next_storing": "الترتيب في الرف",
+    "storing_title": "الترتيب في الرف",
+    "back_to_scan": "العودة إلى المسح",
+    "n_stored": "{{count}} قطعة مرتبة في {{shelf}}",
+    "scan_badge_placeholder": "امسح شارتك",
+    "remises_of": "التسليمات المنتظرة — {{agent}}",
+    "no_remises_to_receive": "لا يوجد تسليم للاستلام",
+    "n_not_received": "{{count}} قطعة غير مستلمة",
     "category_mismatch": "فرق في الكمية بالنسبة إلى: {{categories}}. يلزم التخزين قطعة بقطعة.",
     "quantity_total": "المجموع المعدود",
     "title": "تخزين المستودع",
@@ -3078,6 +3216,8 @@
       "localiser": "تحديد موقع قطعة"
     },
     "steps": {
+      "comparaison": "المقارنة",
+      "scan": "مسح القطع",
       "agent": "العون",
       "remises": "التسليم",
       "quantite": "الكمية",
@@ -3430,9 +3570,99 @@
     },
     "model_applied_type": "تم تطبيق نموذج {{type}}: تم ملء المسارات والحقول لجميع المراجع.",
     "connector_custom_hint": "مخصص: أدخل بنفسك مسارات وحقول كل مرجع.",
-    "connector_model_hint": "يملأ النموذج مسارات وحقول المراجع. يبقى إدخال عنوان URL الأساسي وبيانات الاعتماد."
+    "connector_model_hint": "يملأ النموذج مسارات وحقول المراجع. يبقى إدخال عنوان URL الأساسي وبيانات الاعتماد.",
+    "state_off": "يُدار في المغسلة",
+    "state_incomplete": "يجب إكماله",
+    "state_ready": "مفعّل",
+    "mode_interne": "داخلي",
+    "mode_interne_desc": "يتم إنشاء جميع البيانات وتعديلها في المغسلة. لا توجد مزامنة.",
+    "mode_externe": "خارجي",
+    "mode_externe_desc": "البيانات المرجعية المفعّلة أدناه تأتي من النظام الخارجي ولم تعد تُنشأ في المغسلة.",
+    "test_ok": "تم الاتصال بنجاح.",
+    "test_ko": "فشل الاختبار.",
+    "save_before_test": "احفظ التعديلات قبل الاختبار أو المزامنة.",
+    "inactive_hint": "المزامنة معطّلة: فعّلها ثم احفظ.",
+    "last_sync": "آخر مزامنة",
+    "never_synced": "لم تتم المزامنة أبدًا",
+    "active": "تفعيل المزامنة",
+    "test": "اختبار",
+    "sync_running": "جارٍ المزامنة…",
+    "synchronize": "مزامنة",
+    "message": "الرسالة",
+    "path": "المسار",
+    "path_hint": "العنوان المستدعى، يُضاف إلى عنوان URL الأساسي.",
+    "list_path": "مسار القائمة",
+    "list_path_hint": "خاصية الاستجابة التي تحتوي على القائمة (فارغة إذا كانت الاستجابة قائمة بالفعل).",
+    "mapping": "مطابقة الحقول",
+    "mapping_hint": "لكل حقل في المغسلة، أدخل اسم الحقل في النظام الخارجي. * إلزامي.",
+    "local_field": "حقل المغسلة",
+    "source_field": "الحقل المصدر",
+    "journal": "سجل المزامنة",
+    "journal_desc": "آخر 50 عملية مزامنة.",
+    "journal_empty": "لا توجد مزامنة.",
+    "date": "التاريخ",
+    "referentiel_col": "البيانات المرجعية",
+    "status": "الحالة",
+    "nb_recus": "المستلمة",
+    "nb_crees": "المنشأة",
+    "nb_mis_a_jour": "المحدّثة",
+    "saved": "تم حفظ إعدادات التكامل.",
+    "step_mode": "مصدر البيانات",
+    "step_mode_desc": "أين تُدار الأقسام والموظفون والغرف والبياضات…",
+    "internal_note": "في الوضع الداخلي، يمكن تجهيز الاتصال والبيانات المرجعية أدناه واختبارها، لكن لا يتم قفل أي شيء في المغسلة.",
+    "step_connection": "الاتصال بالنظام الخارجي",
+    "step_connection_desc": "عنوان وبيانات اعتماد النظام الذي يوفر البيانات.",
+    "base_url": "عنوان URL الأساسي",
+    "auth": "المصادقة",
+    "connector": "نوع الموصل",
+    "apply_model_hint": "يملأ تلقائيًا المسارات والحقول لجميع البيانات المرجعية",
+    "apply_model": "تطبيق النموذج",
+    "test_cubix_session": "اختبار جلسة CUBIX الخاصة بي",
+    "cubix_auth_hint": "يتم توثيق كل موظف بحساب CUBIX الخاص به: لا حاجة لإدخال أي بيانات اعتماد هنا.",
+    "user": "المستخدم",
+    "password": "كلمة المرور",
+    "unchanged": "•••••• (بدون تغيير)",
+    "token": "الرمز المميز",
+    "api_key": "مفتاح API",
+    "header_name": "اسم الترويسة",
+    "auto": "المزامنة التلقائية",
+    "auto_hint": "يعيد مزامنة البيانات المرجعية المفعّلة على فترات منتظمة.",
+    "every": "كل",
+    "minutes": "دقيقة",
+    "step_referentiels": "البيانات المراد مزامنتها",
+    "step_referentiels_desc": "فعّل كل بيانات مرجعية يوفرها النظام الخارجي، ثم افتحها لضبط مسارها وحقولها. تتم مزامنتها بهذا الترتيب.",
+    "count_ready": "مفعّلة",
+    "count_incomplete": "يجب إكمالها (المسار أو idExterne مفقود)",
+    "count_off": "تُدار في المغسلة",
+    "step_journal": "المتابعة",
+    "note": "قد تستغرق مزامنة البياضات عدة دقائق: يمكنك مغادرة هذه الشاشة، إذ تستمر على الخادم.",
+    "unsaved": "تعديلات غير محفوظة: احفظ لتتمكن من الاختبار أو المزامنة.",
+    "referentiel": {
+      "SERVICE": "الأقسام",
+      "PERSONNEL": "الموظفون",
+      "CHAMBRE": "الغرف",
+      "LIT": "الأسرّة",
+      "LIT_INFECTE": "الأسرّة الملوثة",
+      "ARSENAL": "المستودعات",
+      "EMPLACEMENT": "المواقع",
+      "LINGE": "البياضات",
+      "MACHINE": "الآلات"
+    },
+    "auth_type": {
+      "AUCUNE": "بدون",
+      "BASIC": "اسم المستخدم وكلمة المرور",
+      "BEARER": "رمز مميز (Bearer)",
+      "CLE_API": "مفتاح API",
+      "CUBIX": "حساب CUBIX الخاص بالموظف"
+    },
+    "info": {
+      "LIT": "قم بمزامنة الغرف أولاً (مع Cubix تُقرأ الأسرّة غرفةً غرفة؛ والاختبار يقرأ الغرفة الأولى فقط).",
+      "LIT_INFECTE": "يتم تحديث حالة العدوى عند كل مزامنة؛ والحد الأدنى للتكرار التلقائي هو 5 دقائق."
+    }
   },
   "recap_chargement": {
+    "drop_here": "أفلت هنا لتحميل الآلة",
+    "drag_out": "اسحب خارج الحمولة للإزالة",
     "cycle_program": "برنامج الدورة",
     "mixed_programs": "دفعات ببرامج مختلفة: سيُطبَّق برنامج الدفعة الأولى.",
     "title": "تحميل الآلة",
@@ -3464,6 +3694,7 @@
     "done": "انتهى الغسيل"
   },
   "recap_sechage": {
+    "drop_here": "أفلت هنا لتحميل المجفف",
     "title": "تحميل المجفف",
     "capacity": "نسبة امتلاء المجفف",
     "humidity": "الرطوبة",
@@ -3515,7 +3746,8 @@
       "hint": "عدّل سطرًا ثم احفظه.",
       "empty": "لا توجد عتبات",
       "count": "{{count}} عتبة",
-      "livre_note": "ينطبق فقط على القطع المسلّمة وغير المرتبة في المخزن"
+      "livre_note": "ينطبق فقط على القطع المسلّمة وغير المرتبة في المخزن",
+      "compact_hint": "{{count}} عتبة · المدة القصوى بالساعات قبل التنبيه"
     },
     "etats": {
       "COLLECTE": "قيد الجمع",

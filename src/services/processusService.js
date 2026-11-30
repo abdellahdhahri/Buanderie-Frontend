@@ -19,6 +19,7 @@ export const ROUTES_ETAPES = {
   SECHAGE: "/Sechages",
   PLIAGE: "/Pliages",
   STOCKAGE: "/stockage-arsenal",
+  LIVRAISON: "/remise",
   DISTRIBUTION: "/distribution",
 };
 

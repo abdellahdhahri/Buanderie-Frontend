@@ -5,7 +5,7 @@ import {
   LogOut, RefreshCw, RotateCcw, ScanLine, WashingMachine,
 } from "lucide-react";
 import { LavageProvider, useLavage } from "../../../contextes/LavageContext";
-import { getAgent, isAgentConnected } from "../../../services/agentService";
+import { getAgent, isAgentConnected, estAgentSession } from "../../../services/agentService";
 import ScanInput from "../../utils/ScanInput";
 import { LotBasketCard } from "../../utils/shared/LotBasket";
 import { useLocation } from "react-router-dom";
@@ -20,10 +20,13 @@ import { useEtapes } from "../../../hooks/useEtapes";
 import { bacsPourLavage } from "../../../services/parcoursService";
 import { TONS_ETAT_BAC, libelleEtatBac } from "../../../services/bacTriService";
 import MuteButton from "../../utils/MuteButton";
-import { useVoiceGuide } from "../../../hooks/useVoiceGuide";
-import { getSetting } from "../../../utils/appSettings";
+import { useVoiceGuide, useVoiceLang } from "../../../hooks/useVoiceGuide";
 import LotInfoDialog from "../../utils/LotInfoDialog";
+import GroupeLavageBadge from "../../utils/shared/GroupeLavageBadge";
+import { estBadgeAgent } from "../../../services/badgeAgent";
+import { machineBloquee } from "../../../services/reclamationMachineService";
 import RecapChargement from "../../utils/RecapChargement";
+import { DragDropProvider, Draggable, DropZone } from "../../utils/shared/DragDrop";
 import "../Linge/WorkflowList.css";
 import "../Collecte/shared/CollecteRh.css";
 import "./Lavage.css";
@@ -47,6 +50,7 @@ function LavageInner() {
     cyclesActifs, chargementCycles, chargerCyclesActifs, terminerCycle, cycleEnFin,
     finirCycle, ajouterCycleLocal,
     produitsUtilises, viderProduits,
+    demarrerLavage,
   } = useLavage();
 
   const [cycleAFinir, setCycleAFinir] = useState(null);
@@ -113,7 +117,7 @@ function LavageInner() {
   const [isLoading, setIsLoading] = useState(false);
 
   // ─── Assistant vocal ──────────────────────────────────────────────────────
-  const [voiceLang, setVoiceLang] = useState(() => getSetting("voice.lang"));
+  const [voiceLang, setVoiceLang] = useVoiceLang();
   const voice = useVoiceGuide(voiceLang);
   const voiceRef = useRef(voice);
   useEffect(() => { voiceRef.current = voice; }, [voice]);
@@ -211,6 +215,8 @@ function LavageInner() {
         return;
       }
       const mach = await res.json();
+      // Code + désignation (ou marque) : sans « null » quand l'information manque
+      const libelleMachine = [mach.code, mach.designation || mach.marque].filter(Boolean).join(" - ");
 
       if (mach.categorie === "LINGES_INFECTE") {
         setModeLavage("INFECTE");
@@ -219,7 +225,7 @@ function LavageInner() {
         setBacInfecte(null);
         voice.sayMsg("machine_infectee", "infecte", mach.code);
 
-        toast.success(t('lavage.infected_machine'), { description: `${mach.code} - ${mach.marque}` });
+        toast.success(t('lavage.infected_machine'), { description: libelleMachine });
       } else {
         setModeLavage("NORMAL");
         const machineOk = await scannerMachine(code);
@@ -227,7 +233,7 @@ function LavageInner() {
         setEtapeInfecte(null);
         setMachineInfecte(null);
 
-        toast.success(t('lavage.normal_machine'), { description: `${mach.code} - ${mach.marque}` });
+        toast.success(t('lavage.normal_machine'), { description: libelleMachine });
       }
     } catch (err) {
       voice.sayErreurGenerique(err.message);
@@ -306,6 +312,22 @@ function LavageInner() {
     if (!agent) return;
     if (!code?.trim()) return;
 
+    // Badge de l'agent scanné = « Démarrer le lavage » (le scan vaut confirmation).
+    if (estBadgeAgent(agent, code)) {
+      if (modeLavage === "NORMAL" && etapeBlanc === "LOTS") {
+        if (!lotsSelectionnes.length) { toast.warning(t("lavage.badge_no_lot", "Ajoutez au moins un bac avant de scanner votre badge.")); return; }
+        if (machineBloquee(machine)) { toast.error(t("recap_chargement.machine_blocked", "La machine {{code}} est en panne : démarrage impossible", { code: machine.code })); return; }
+        await demarrerLavage(poidsTotal);
+        return;
+      }
+      if (modeLavage === "INFECTE" && etapeInfecte === "BAC" && bacInfecte) {
+        try { await demarrerBacInfecte(null); } catch (err) { toast.error(err.message); }
+        return;
+      }
+      toast.info(t("lavage.badge_nothing_to_start", "Scannez une machine puis des bacs avant de scanner votre badge."));
+      return;
+    }
+
     if (!modeLavage) {
       await scannerMachineUnifie(code);
       return;
@@ -336,7 +358,7 @@ function LavageInner() {
         return;
       }
     }
-  }, [agent, modeLavage, etapeBlanc, etapeInfecte, scannerMachineUnifie, scannerLot, scannerBacInfecte, poidsTotal, lotsDisponibles, lotsSelectionnes, machine, voice]);
+  }, [agent, modeLavage, etapeBlanc, etapeInfecte, scannerMachineUnifie, scannerLot, scannerBacInfecte, poidsTotal, lotsDisponibles, lotsSelectionnes, machine, voice, bacInfecte, demarrerBacInfecte, demarrerLavage, t]);
 
   useEffect(() => {
     if (!lotEnAttente || modeLavage !== "NORMAL" || etapeBlanc !== "LOTS") return;
@@ -353,8 +375,8 @@ function LavageInner() {
 
   const colonnesLots = (onAction, actionLabel, ActionIcon) => ({
     codeLot: { label: t("tri.bac", "Bac"), render: (l) => <Code>{l.codeLot}</Code> },
-    categorie: { label: t("tri.category", "Catégorie"), render: (l) => t(`categories.${l.categorie}`, l.categorie || "—") },
     typeCollecte: { label: t("tri.type", "Type"), render: (l) => l.typeCollecte || "—" },
+    groupeLavage: { label: t("groupe_lavage.label", "Groupe"), align: "center", render: (l) => <GroupeLavageBadge groupe={l.groupeLavage} vide="—" /> },
     etat: {
       label: t("lot.status", "État"),
       render: (l) => <KitBadge variant={TONS_ETAT_BAC[l.etat] || "success"}>{libelleEtatBac(t, l.etat || "PRET_LAVAGE")}</KitBadge>,
@@ -376,9 +398,7 @@ function LavageInner() {
     const ids = new Set(lotsSelectionnes.map(ls => ls.lot.id));
     return lotsDisponibles.filter(l =>
       !ids.has(l.id) &&
-      (!searchLot ||
-        l.codeLot.toLowerCase().includes(searchLot.toLowerCase()) ||
-        l.categorie?.toLowerCase().includes(searchLot.toLowerCase()))
+      (!searchLot || l.codeLot.toLowerCase().includes(searchLot.toLowerCase()))
     );
   }, [lotsDisponibles, lotsSelectionnes, searchLot]);
 
@@ -432,25 +452,19 @@ function LavageInner() {
   };
   const actualisation = chargementCycles || chargementAttente || loadingLots;
 
-  const cycleTermine = !infecte && modeLavage === "NORMAL" && etapeBlanc === "TERMINE";
 
   const tone = infecte ? "danger" : "teal";
 
   const stats = useMemo(() => {
     const poids = lotsAttente.reduce((s, l) => s + Number(l.poidsBalance ?? l.poidsDeclare ?? l.poidsActuel ?? 0), 0);
     const linges = lotsAttente.reduce((s, l) => s + Number(l.nbPieces ?? 0), 0);
-    const parCategorie = lotsAttente.reduce((acc, l) => {
-      const k = t(`categories.${l.categorie}`, l.categorie || "—");
-      acc[k] = (acc[k] || 0) + 1;
-      return acc;
-    }, {});
     const parProgramme = cyclesActifs.reduce((acc, c) => {
       const k = c.programme && c.programme !== "—" ? c.programme : t("lavage.no_program", "Sans programme");
       acc[k] = (acc[k] || 0) + 1;
       return acc;
     }, {});
     const infectes = cyclesActifs.filter((c) => c.infecte).length;
-    return { poids, linges, parCategorie, parProgramme, infectes };
+    return { poids, linges, parProgramme, infectes };
   }, [lotsAttente, cyclesActifs, t]);
 
   const nomAgent = agent ? String(agent.nomPrenom || agent.nom || agent.login || agent.matricule || "").trim() : "";
@@ -472,11 +486,12 @@ function LavageInner() {
 
   return (
     <Page className={`cr-page lv-page at-page lw-page rc lw-v2 ${infecte ? "is-infecte" : ""}`}>
+      <DragDropProvider>
       <LotInfoDialog />
 
       <div className="rc-toolbar">
         <div className="rc-head__right">
-          {agent && (
+          {agent && !estAgentSession(agent) && (
             <div className="rc-agent">
               <span className="rc-agent__avatar">{initialesAgent}</span>
               <span className="rc-agent__text">
@@ -495,15 +510,6 @@ function LavageInner() {
           <button type="button" className="rc-btn" disabled={!agent} onClick={toutActualiser}>
             <RefreshCw size={15} className={actualisation ? "animate-spin" : ""} /> {t("common.refresh", "Actualiser")}
           </button>
-          {cycleTermine ? (
-            <button type="button" className="rc-btn rc-btn--primary" onClick={nouveauCycleBlanc}>
-              <RotateCcw size={14} /> {t("lavage.new_cycle")}
-            </button>
-          ) : (
-            <button type="button" className="rc-btn" disabled={!machineActive} onClick={changerMachine}>
-              <LogOut size={14} /> {t("lavage.change_machine", "Changer de machine")}
-            </button>
-          )}
           <button type="button" className="rc-btn" onClick={() => setShowStats(true)}>
             <BarChart3 size={15} /> {t("common.statistics", "Statistiques")}
           </button>
@@ -646,6 +652,14 @@ function LavageInner() {
                     </>
                   )}
                 >
+                  <DropZone
+                    id="lavage-disponibles"
+                    accepts={["bac-charge"]}
+                    disabled={etapeBlanc !== "LOTS"}
+                    onDrop={(lot) => retirerLot(lot.codeLot)}
+                    label={t("lavage.drop_to_unload", "Déposer ici pour retirer du chargement")}
+                    className="lw-dropzone"
+                  >
                   {loadingLots ? (
                     <div className="lw-empty"><span className="lw-empty__icon"><Loader2 size={20} className="animate-spin" /></span><span>{t("common.loading")}</span></div>
                   ) : lotsFiltres.length === 0 ? (
@@ -659,8 +673,15 @@ function LavageInner() {
                   ) : (
                     <div className="lv-grid">
                       {lotsFiltres.map((lot) => (
-                        <LotBasketCard
+                        <Draggable
                           key={lot.id}
+                          type="bac"
+                          data={lot}
+                          disabled={etapeBlanc !== "LOTS"}
+                          poigneeLabel={t("lavage.drag_handle", "Glisser vers le chargement")}
+                          apercu={<span className="dd-chip"><WashingMachine size={15} /> {lot.codeLot} <small>{Number(lot.poidsActuel || 0).toFixed(1)} kg</small></span>}
+                        >
+                        <LotBasketCard
                           lot={lot}
                           t={t}
                           sansCapacite
@@ -671,9 +692,11 @@ function LavageInner() {
                             else scannerLot(l.codeLot, poidsTotal);
                           }}
                         />
+                        </Draggable>
                       ))}
                     </div>
                   )}
+                  </DropZone>
                 </Panneau>
               )}
             </div>
@@ -711,6 +734,8 @@ function LavageInner() {
         )}
       </div>
 
+      </DragDropProvider>
+
       <FinCycleInfecteDialog
         key={cycleAFinir?.id ?? "aucun"}
         cycle={cycleAFinir}
@@ -730,10 +755,6 @@ function LavageInner() {
             { label: t("lavage.kpi_waiting_weight", "Poids en attente"), value: `${stats.poids.toFixed(1)} kg`, color: "#6366f1" },
             { label: t("lavage.kpi_waiting_linen", "Linges en attente"), value: stats.linges, color: "#10b981" },
           ]}
-          repartitions={[{
-            title: t("tri.category", "Catégorie"),
-            items: Object.entries(stats.parCategorie).map(([label, value]) => ({ label, value })),
-          }]}
           classements={[{
             title: t("lavage.program", "Programme"),
             items: Object.entries(stats.parProgramme).map(([label, value]) => ({ label, value })),

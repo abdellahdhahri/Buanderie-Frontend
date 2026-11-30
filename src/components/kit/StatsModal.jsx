@@ -17,11 +17,6 @@ const StatsModal = ({ open = true, title, subtitle, onPrint, onClose, children }
             </div>
           </div>
           <div style={{ display: 'flex', gap: 8 }}>
-            {onPrint && (
-              <button type="button" className="kit-stats-print" onClick={onPrint}>
-                <Printer size={15} /> {tk('print', 'Imprimer')}
-              </button>
-            )}
             <button type="button" className="kit-stats-close" onClick={onClose} aria-label={tk('close', 'Fermer')}><X size={18} /></button>
           </div>
         </div>

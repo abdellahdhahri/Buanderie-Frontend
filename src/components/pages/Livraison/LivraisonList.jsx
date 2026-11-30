@@ -30,7 +30,7 @@ import {
 } from "../Collecte/shared/CollecteRc";
 import { getCategorieMeta } from "../../../constants/categoriesLinge";
 import MuteButton from "../../utils/MuteButton";
-import { useVoiceGuide } from "../../../hooks/useVoiceGuide";
+import { useVoiceGuide, useVoiceLang } from "../../../hooks/useVoiceGuide";
 import { getSetting, bipScan } from "../../../utils/appSettings";
 
 function useRefMirror(v) {
@@ -60,7 +60,7 @@ export default function LivraisonList() {
   const scanInputRef = useRef(null);
 
   // Assistant vocal
-  const [voiceLang, setVoiceLang] = useState(() => getSetting("voice.lang"));
+  const [voiceLang, setVoiceLang] = useVoiceLang();
   const voice = useVoiceGuide(voiceLang);
   const voiceRef = useRef(voice);
   useEffect(() => { voiceRef.current = voice; }, [voice]);

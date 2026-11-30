@@ -1,7 +1,7 @@
 import React, { useCallback, useEffect, useMemo, useRef, useState } from "react";
 import { useTranslation } from "react-i18next";
 import Swal from "../../kit/dialogueApi";
-import { RefreshCw, Pencil, Trash2, Users, BarChart3, Printer, UserMinus, Loader2, Clock } from "lucide-react";
+import { RefreshCw, Pencil, Trash2, Users, BarChart3, Printer, UserMinus, Loader2, Clock, ArrowUpDown } from "lucide-react";
 import { useEtape, EtapeProvider } from "../../../contextes/EtapeContext";
 import BadgeModal from "../../ui/modals/BadgeModal";
 import BarcodeLabel from "../../BarcodeLabel";
@@ -15,6 +15,7 @@ import {
   ColumnSettingsModal, useListPage, useRowSelection, exportExcel,
   Tabs, FormGrid, Code, tk,
 } from "../../kit";
+import EtapeOrdreModal from "./EtapeOrdreModal";
 import { IconAjouter, IconDetails, IconModifier, IconSupprimer } from "../../kit/ActionIcons";
 
 const API_URL = import.meta.env.VITE_API_URL || "http://localhost:8082";
@@ -180,9 +181,11 @@ function OngletPersonnel({ etape }) {
   const badge = (p) => p && setBadgeEmployee({
     nom: p.nom,
     prenom: p.prenom || "",
-    matricule: p.matricule || p.codeBarre,
-    fonction: p.fonction || "Agent Buanderie",
-    service: etape.nom || etape.zone || "",
+    matricule: p.matricule || "",
+    codeBarre: p.codeBarre || "",
+    fonction: p.fonction || "",
+    service: etape.nom || "",
+    zone: { ZONE_SALE: "Zone sale", ZONE_PROPRE: "Zone propre" }[etape.zone] || etape.zone || "",
     photo: p.photo || null,
   });
 
@@ -301,7 +304,7 @@ function OngletRendement() {
 
 function EtapeListInner() {
   const { t } = useTranslation();
-  const { etapes, personnels, loading, createNewEtape, updateExistingEtape, deleteExistingEtape, loadEtapes, loadPersonnels } = useEtape();
+  const { etapes, personnels, loading, createNewEtape, updateExistingEtape, reorderEtapes, deleteExistingEtape, loadEtapes, loadPersonnels } = useEtape();
 
   const [selected, setSelected] = useState(null);
   const [viewMode, setViewMode] = useState("list");
@@ -310,7 +313,7 @@ function EtapeListInner() {
   const [saving, setSaving] = useState(false);
   const [deleteTarget, setDeleteTarget] = useState(null);
   const [showColumnSettings, setShowColumnSettings] = useState(false);
-
+  const [showOrdre, setShowOrdre] = useState(false);
   const columns = useMemo(() => COLUMNS_DEFAULT.map((c) => ({
     ...c,
     label: {
@@ -406,9 +409,9 @@ function EtapeListInner() {
             <ActionButton icon={IconDetails} label={t("etapes.view_personnel")} variant="details" disabled={!selected} onClick={() => openDetails(selected)} />
             <ActionButton icon={IconModifier} label={t("common.edit")} variant="modifier" disabled={!selected} onClick={() => openForm(selected)} />
             <ActionButton icon={IconSupprimer} label={t("common.delete")} variant="supprimer" disabled={!selected} onClick={() => setDeleteTarget(selected)} />
+            <ActionButton icon={ArrowUpDown} label={t("etapes.reorder", "Réorganiser l'ordre")} variant="modifier" disabled={etapes.length < 2} onClick={() => setShowOrdre(true)} />
             <BarcodeLabel item={selected} type="etape" variant="action" />
-            <ActionButton icon={<RefreshCw size={18} className={loading ? "animate-spin" : ""} />} label={t("common.refresh")} variant="details" onClick={loadEtapes} />
-          </ActionBar>
+            <ActionButton icon={<RefreshCw size={18} className={loading ? "animate-spin" : ""} />} label={t("common.refresh")} variant="details" onClick={loadEtapes} />          </ActionBar>
 
           <FilterPanel>
             <FilterRow>
@@ -515,10 +518,13 @@ function EtapeListInner() {
               </FormField>
               <FormField label={t("etapes.category")}>
                 <input value={form.rec.categorie} onChange={(e) => setRec({ categorie: e.target.value })} placeholder={t("etapes.category_placeholder")} />
-              </FormField>
-            </FormGrid>
+              </FormField>            </FormGrid>
           </form>
         </Modal>
+      )}
+
+      {showOrdre && (
+        <EtapeOrdreModal etapes={etapes} zoneVariant={zoneVariant} onSave={reorderEtapes} onClose={() => setShowOrdre(false)} />
       )}
 
       {deleteTarget && (

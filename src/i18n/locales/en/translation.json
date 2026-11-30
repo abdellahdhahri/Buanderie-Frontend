@@ -1,6 +1,17 @@
 {
-  "groupe_lavage": {"label": "Group", "BLANC": "White", "COULEUR": "Colored", "libre": "Free", "aucun": "None", "programme_groupe": "Group program"},
-  "origine_programme": {"GROUPE": "Group program", "DEFAUT": "Default program", "CATEGORIE": "Category program"},
+  "groupe_lavage": {
+    "label": "Group",
+    "BLANC": "White",
+    "COULEUR": "Colored",
+    "libre": "Free",
+    "aucun": "None",
+    "programme_groupe": "Group program"
+  },
+  "origine_programme": {
+    "GROUPE": "Group program",
+    "DEFAUT": "Default program",
+    "CATEGORIE": "Category program"
+  },
   "common": {
     "next": "Next",
     "previous": "Previous",
@@ -139,7 +150,10 @@
     "Chargement (pesée)": "Loading (weighing)",
     "Linges bloqués": "Blocked items",
     "Bacs de tri": "Sorting bins",
-    "Lots infectés": "Infected batches"
+    "Lots infectés": "Infected batches",
+    "Vue d'ensemble": "Overview",
+    "Produits de nettoyage": "Cleaning products",
+    "Affectation des agents": "Agent assignment"
   },
   "nav": {
     "dashboard": "Dashboard",
@@ -295,7 +309,9 @@
     "cancel_linen": "Cancel",
     "cancel_confirm_title": "Cancel the delivery of this item?",
     "cancel_confirm_text": "Item {{code}} will be removed from the delivery and restored to its previous state.",
-    "delivered_this_session": "Delivered this session"
+    "delivered_this_session": "Delivered this session",
+    "tab_linens": "Linen delivery",
+    "tab_uniforms": "Uniform delivery"
   },
   "linges": {
     "unassigned": "Unassigned",
@@ -591,6 +607,12 @@
     "empty_search_hint": "Try another code or remove the service filter."
   },
   "etapes": {
+    "reorder": "Reorder",
+    "reorder_title": "Reorder steps",
+    "reorder_hint": "Drag steps by the handle or use the arrows",
+    "drag_handle": "Drag to move",
+    "move_up": "Move up",
+    "move_down": "Move down",
     "title": "Step Management",
     "subtitle": "Manage process steps and associated personnel",
     "new_step": "New Step",
@@ -1272,6 +1294,8 @@
     "already_received_text": "Bin {{code}} has already been received"
   },
   "tri": {
+    "drag_linen": "Drag the linen onto a bin",
+    "drop_here": "Drop here",
     "welcome_title": "Sign in to start sorting",
     "scan_title": "Scan zone",
     "choose_lot_hint_one": "{{count}} matching bin: tap it to drop the linen.",
@@ -1410,6 +1434,8 @@
     "bac_hint": "Scan the infected bin to disinfect."
   },
   "lavage": {
+    "drag_handle": "Drag to the load",
+    "drop_to_unload": "Drop here to remove from the load",
     "title": "Wash Station",
     "agent": "Agent",
     "no_agent_connected": "No agent connected",
@@ -1564,6 +1590,7 @@
     "choose_program_dryer": "Drying program"
   },
   "sechage": {
+    "drag_handle": "Drag to the dryer",
     "title": "Drying Station",
     "agent": "Agent",
     "no_agent_connected": "No agent connected",
@@ -1683,7 +1710,7 @@
         "badge": "Staff"
       }
     },
-    "keyboard_hint": "Tap a card or press 1, 2 or 3"
+    "keyboard_hint": "Tap a card or press 1 or 2"
   },
   "distribution_chambre": {
     "title": "Distribution — Room",
@@ -1804,7 +1831,8 @@
     "yes_reset": "Yes, reset",
     "agent_not_connected_placeholder": "👤 Agent not connected — please log in again",
     "no_personnel": "No staff member",
-    "finish": "Finish distribution"
+    "finish": "Finish distribution",
+    "scan_agent_badge": "Scan your agent badge to start the distribution."
   },
   "livraison": {
     "title": "Distribution",
@@ -1867,7 +1895,25 @@
     "white_linen": "White linen",
     "infected_linen": "Infected linen",
     "indicators": "Fleet indicators",
-    "occupancy": "Occupancy"
+    "occupancy": "Occupancy",
+    "missing_title": "Missing items",
+    "no_missing": "No missing item",
+    "all_services": "All departments",
+    "search_linen": "Barcode, designation…",
+    "declared_on": "Reported on",
+    "no_match": "No item matches the filters.",
+    "shown": "{{n}} shown of {{total}}",
+    "claims_title": "Items under claim",
+    "out_of_service_no_shelf": "{{count}} out-of-service item(s) without a shelf: create or free an out-of-service shelf.",
+    "no_claims": "No open claim",
+    "all_types": "All types",
+    "all_categories": "All categories",
+    "search_claim": "Barcode, reporter, shelf…",
+    "reporter": "Reported by",
+    "no_shelf": "No shelf",
+    "no_match_claims": "No claim matches the filters.",
+    "see_detail": "See details",
+    "n_without_shelf": "{{count}} without shelf"
   },
   "dashboard": {
     "title": "Dashboard",
@@ -2103,7 +2149,12 @@
     "change_status_many": "{{count}} complaints will move to « {{status}} ».",
     "change_status_confirm": "Move to « {{status}} »",
     "status_updated_many": "{{count}} complaints moved to « {{status}} »",
-    "no_transition": "No selected complaint can move to « {{status}} »"
+    "no_transition": "No selected complaint can move to « {{status}} »",
+    "other_shelf": "Other out-of-service shelf (optional)",
+    "other_shelf_hint": "Leave empty: the item is stored automatically on an available out-of-service shelf.",
+    "scan_shelf": "Scan the shelf barcode",
+    "stored_on_out_of_service": "Stored on out-of-service shelf",
+    "no_out_of_service_shelf": "No out-of-service shelf available: the item is not stored on any shelf."
   },
   "historique_collecte": {
     "title": "Collection History",
@@ -2563,6 +2614,7 @@
     "title": "Laundry Dashboard",
     "welcome": "Welcome to your laundry management space",
     "descriptions": {
+      "parametres": "Configure your account, the establishment, integration and the linen workflow",
       "rh": "Manage and track all laundry operations",
       "processus": "Laundry journey and step scan to jump straight to a step",
       "params": "Configure and manage parameters and base data",
@@ -2596,6 +2648,7 @@
     "empty_text": "No unread notifications",
     "loading": "Loading...",
     "types": {
+      "ECART_RECEPTION": "Reception discrepancy",
       "RECLAMATION": "Complaint",
       "FIN_DE_VIE": "End of life",
       "STOCK_UNIFORME": "Stock",
@@ -2792,6 +2845,13 @@
       "deleted": "{{count}} linen(s) deleted.",
       "delete_title": "Delete selected linens",
       "delete_text": "{{count}} linen(s) will be permanently deleted."
+    },
+    "storage": {
+      "shelf": "Shelf (laundry)",
+      "arsenal": "Storeroom (department)",
+      "location": "Location",
+      "none": "Not stored",
+      "see_content": "See content"
     }
   },
   "chatbot": {
@@ -2841,7 +2901,19 @@
       "workflow": "Linen workflow",
       "workflow_hint": "Active steps and sequences",
       "blocked_linens": "Blocked items",
-      "blocked_linens_hint": "Maximum duration allowed per circuit state"
+      "blocked_linens_hint": "Maximum duration allowed per circuit state",
+      "profile": "Profile",
+      "profile_hint": "Your information",
+      "security": "Security",
+      "security_hint": "Password and session",
+      "appearance": "Appearance",
+      "appearance_hint": "Theme and language",
+      "notifications": "Notifications",
+      "notifications_hint": "Alerts and preferences",
+      "establishment": "Establishment",
+      "establishment_hint": "Identity, logo, color",
+      "integration": "Integration",
+      "integration_hint": "Services, staff, linens, machines"
     },
     "scan": {
       "title": "Linen identification mode",
@@ -3023,11 +3095,27 @@
       "session_title": "Session",
       "session_desc": "Device currently signed in to your account.",
       "this_device": "This device",
-      "logout": "Log out"
+      "logout": "Log out",
+      "connected_as": "Signed in as {{login}}",
+      "rule_length": "At least 8 characters",
+      "rule_upper": "One uppercase letter",
+      "rule_digit": "One digit",
+      "rule_special": "One special character",
+      "strength_weak": "Weak",
+      "strength_fair": "Fair",
+      "strength_good": "Good",
+      "strength_strong": "Excellent"
     },
     "open_all": "Expand all",
     "close_all": "Collapse all",
-    "autosave": "Settings are saved automatically."
+    "autosave": "Settings are saved automatically.",
+    "hub": {
+      "subtitle": "Choose the section to configure.",
+      "account": "Account and workstation",
+      "account_hint": "Your profile, security and usage preferences",
+      "admin": "Establishment and administration",
+      "admin_hint": "Identity, integration, linen workflow and thresholds"
+    }
   },
   "modal": {
     "fields_count": "{{count}} fields",
@@ -3057,9 +3145,92 @@
       "colorBand": "Colour band",
       "logo": "Establishment logo",
       "establishment": "Establishment name"
+    },
+    "layout": "Layout",
+    "layout_hint": "Drag elements in the preview, resize from the corner, or use the keyboard arrows.",
+    "width": "Width",
+    "height": "Height",
+    "font_size": "Font",
+    "reset_block": "Reset element",
+    "select_block": "Select an element to adjust its position, size and font.",
+    "reset_layout": "Reset layout",
+    "block": {
+      "logo": "Logo",
+      "header": "Header",
+      "date": "Date",
+      "info": "Information",
+      "barcode": "Barcode",
+      "codeText": "Plain-text code",
+      "establishment": "Establishment"
+    },
+    "fields": {
+      "linge": {
+        "categorie": "Category",
+        "service": "Service",
+        "poids": "Weight",
+        "rfid": "RFID tag",
+        "porteur": "Wearer"
+      },
+      "bac": {
+        "reference": "Reference",
+        "type": "Type",
+        "service": "Service"
+      },
+      "machine": {
+        "designation": "Name / brand",
+        "capacite": "Capacity",
+        "categorie": "Machine type"
+      },
+      "chambre": {
+        "chambre": "Room",
+        "service": "Service"
+      },
+      "lit": {
+        "chambre": "Room",
+        "description": "Description"
+      },
+      "arsenal": {
+        "nom": "Name",
+        "service": "Service"
+      },
+      "etape": {
+        "nom": "Step",
+        "zone": "Zone",
+        "ordre": "Order"
+      },
+      "immobilisation": {
+        "designation": "Name",
+        "etat": "Status"
+      },
+      "default": {
+        "designation": "Name"
+      }
     }
   },
   "stockageArsenal": {
+    "scan_all_title": "Delivery {{numero}}: scan all items",
+    "scanned_one": "{{code}} scanned",
+    "scanned_count": "{{count}} scanned / {{total}} expected",
+    "scanned_linges": "Scanned items",
+    "remove_scan": "Remove this scan",
+    "finish_scan": "Finish scanning",
+    "comparison_title": "Comparison — delivery {{numero}}",
+    "cmp_ok": "Matching",
+    "cmp_incorrect": "Wrong",
+    "cmp_missing": "Missing",
+    "back_to_comparison": "Back to comparison",
+    "scan_linge_placeholder": "Scan an item…",
+    "already_scanned": "{{code}} is already scanned",
+    "linge_incorrect": "Wrong item: {{code}} is not part of delivery {{numero}}.",
+    "incorrect_title": "Wrong items",
+    "next_storing": "Store on the shelf",
+    "storing_title": "Storing on the shelf",
+    "back_to_scan": "Back to scan",
+    "n_stored": "{{count}} item(s) stored in {{shelf}}",
+    "scan_badge_placeholder": "Scan your badge",
+    "remises_of": "Deliveries to receive — {{agent}}",
+    "no_remises_to_receive": "No delivery to receive",
+    "n_not_received": "{{count}} item(s) not received",
     "category_mismatch": "Quantity mismatch for: {{categories}}. One-by-one storing required.",
     "quantity_total": "Total counted",
     "title": "Arsenal storage",
@@ -3070,6 +3241,8 @@
       "localiser": "Locate an item"
     },
     "steps": {
+      "comparaison": "Comparison",
+      "scan": "Item scan",
       "agent": "Agent",
       "remises": "Delivery",
       "quantite": "Quantity",
@@ -3422,9 +3595,99 @@
     },
     "model_applied_type": "{{type}} model applied: paths and fields filled for all reference data.",
     "connector_custom_hint": "Custom: fill in the paths and fields of each reference yourself.",
-    "connector_model_hint": "The model fills the paths and fields of each reference. The base URL and credentials still need to be entered."
+    "connector_model_hint": "The model fills the paths and fields of each reference. The base URL and credentials still need to be entered.",
+    "state_off": "Managed in the laundry",
+    "state_incomplete": "To complete",
+    "state_ready": "Enabled",
+    "mode_interne": "Internal",
+    "mode_interne_desc": "All data is created and edited in the laundry. No synchronization.",
+    "mode_externe": "External",
+    "mode_externe_desc": "The reference data enabled below comes from the external system and is no longer created in the laundry.",
+    "test_ok": "Connection successful.",
+    "test_ko": "Test failed.",
+    "save_before_test": "Save your changes before testing or synchronizing.",
+    "inactive_hint": "Synchronization disabled: enable it, then save.",
+    "last_sync": "Last sync",
+    "never_synced": "Never synchronized",
+    "active": "Enable synchronization",
+    "test": "Test",
+    "sync_running": "Synchronizing…",
+    "synchronize": "Synchronize",
+    "message": "Message",
+    "path": "Path",
+    "path_hint": "Called address, appended to the base URL.",
+    "list_path": "List path",
+    "list_path_hint": "Response property that contains the list (empty if the response is already a list).",
+    "mapping": "Field mapping",
+    "mapping_hint": "For each laundry field, enter the field name in the external system. * required.",
+    "local_field": "Laundry field",
+    "source_field": "Source field",
+    "journal": "Synchronization log",
+    "journal_desc": "Last 50 synchronizations.",
+    "journal_empty": "No synchronization.",
+    "date": "Date",
+    "referentiel_col": "Reference data",
+    "status": "Status",
+    "nb_recus": "Received",
+    "nb_crees": "Created",
+    "nb_mis_a_jour": "Updated",
+    "saved": "Integration settings saved.",
+    "step_mode": "Data source",
+    "step_mode_desc": "Where services, staff, rooms, linens… are managed",
+    "internal_note": "In internal mode, the connection and reference data below can be prepared and tested, but nothing is locked in the laundry.",
+    "step_connection": "Connection to the external system",
+    "step_connection_desc": "Address and credentials of the system providing the data.",
+    "base_url": "Base URL",
+    "auth": "Authentication",
+    "connector": "Connector type",
+    "apply_model_hint": "Automatically fills in the paths and fields of all reference data",
+    "apply_model": "Apply template",
+    "test_cubix_session": "Test my CUBIX session",
+    "cubix_auth_hint": "Each staff member signs in with their own CUBIX account: no credentials need to be entered here.",
+    "user": "User",
+    "password": "Password",
+    "unchanged": "•••••• (unchanged)",
+    "token": "Token",
+    "api_key": "API key",
+    "header_name": "Header name",
+    "auto": "Automatic synchronization",
+    "auto_hint": "Re-runs the synchronization of enabled reference data at regular intervals.",
+    "every": "Every",
+    "minutes": "min",
+    "step_referentiels": "Data to synchronize",
+    "step_referentiels_desc": "Enable each reference data set provided by the external system, then expand it to set its path and fields. They are synchronized in this order.",
+    "count_ready": "enabled",
+    "count_incomplete": "to complete (missing path or idExterne)",
+    "count_off": "managed in the laundry",
+    "step_journal": "Tracking",
+    "note": "A linen synchronization can take several minutes: you can leave this screen, it continues on the server.",
+    "unsaved": "Unsaved changes: save to be able to test or synchronize.",
+    "referentiel": {
+      "SERVICE": "Services",
+      "PERSONNEL": "Staff",
+      "CHAMBRE": "Rooms",
+      "LIT": "Beds",
+      "LIT_INFECTE": "Infected beds",
+      "ARSENAL": "Storerooms",
+      "EMPLACEMENT": "Locations",
+      "LINGE": "Linens",
+      "MACHINE": "Machines"
+    },
+    "auth_type": {
+      "AUCUNE": "None",
+      "BASIC": "Username and password",
+      "BEARER": "Token (Bearer)",
+      "CLE_API": "API key",
+      "CUBIX": "Staff CUBIX account"
+    },
+    "info": {
+      "LIT": "Synchronize rooms first (with Cubix, beds are read room by room; the test only reads the first room).",
+      "LIT_INFECTE": "The infection status is updated on each synchronization; the minimum automatic frequency is 5 minutes."
+    }
   },
   "recap_chargement": {
+    "drop_here": "Drop here to load the machine",
+    "drag_out": "Drag out of the load to remove",
     "cycle_program": "Cycle program",
     "mixed_programs": "Bins with different programs: the first bin's program will be applied.",
     "title": "Machine load",
@@ -3456,6 +3719,7 @@
     "done": "Washing finished"
   },
   "recap_sechage": {
+    "drop_here": "Drop here to load the dryer",
     "title": "Dryer load",
     "capacity": "Dryer fill level",
     "humidity": "Humidity",
@@ -3507,7 +3771,8 @@
       "hint": "Edit a row, then save it.",
       "empty": "No threshold configured",
       "count": "{{count}} threshold(s)",
-      "livre_note": "Only applies to items delivered but not put away in the linen room"
+      "livre_note": "Only applies to items delivered but not put away in the linen room",
+      "compact_hint": "{{count}} threshold(s) · max duration in hours before alert"
     },
     "etats": {
       "COLLECTE": "Being collected",
@@ -3543,5 +3808,65 @@
       "done_one": "Item {{code}} declared missing",
       "done_many": "{{count}} items declared missing"
     }
+  },
+  "etageres": {
+    "title": "Shelves",
+    "shelf": "Shelf",
+    "shelves": "shelves",
+    "new": "New shelf",
+    "edit": "Edit shelf",
+    "content": "Content",
+    "occupation": "Occupancy",
+    "occupation_capacity": "Occupancy / capacity",
+    "barcode": "Barcode",
+    "generated_barcode": "Generated barcode",
+    "print_label": "Print label",
+    "capacity": "Capacity",
+    "capacity_hint": "Empty = unlimited",
+    "code_hint": "Label shown on the shelf (e.g. B2)",
+    "choose_service": "— Choose a department —",
+    "type": "Type",
+    "uniforms": "“Uniforms” shelf",
+    "uniforms_short": "Uniforms",
+    "active": "Active",
+    "saved": "Shelf saved.",
+    "search_placeholder": "Code, barcode, department…",
+    "search_content": "Search an item (code, designation)",
+    "no_match": "No item matches the filters.",
+    "empty": "Empty shelf.",
+    "no_match_shelves": "No shelf matches the filters.",
+    "no_data": "No shelf yet. Create one with “New shelf”.",
+    "remove": "Remove",
+    "remove_title": "Remove from shelf?",
+    "remove_text": "Item {{code}} will no longer be linked to this shelf.",
+    "delete_title": "Delete this shelf?",
+    "status": {
+      "VIDE": "Empty",
+      "DISPONIBLE": "Available",
+      "PLEINE": "Full"
+    },
+    "errors": {
+      "service_required": "Department required (except for a uniforms shelf).",
+      "not_empty": "Shelf not empty: empty it before deleting."
+    },
+    "store_title": "Store on a shelf",
+    "store_optional": "Optional step: scan the next item to continue",
+    "store_on": "Store on",
+    "no_suggestion": "No suggested shelf",
+    "other_shelf": "Other shelf",
+    "skip": "Skip",
+    "scan_shelf": "Scan the shelf barcode",
+    "back_to_suggestion": "Back to suggestion",
+    "force": "Force",
+    "force_reserved": "Forcing is reserved to the supervisor.",
+    "stored": "Item stored",
+    "agent_required": "Agent required to store the item.",
+    "out_of_service": "Out-of-service shelf",
+    "out_of_service_short": "Out of service",
+    "out_of_service_hint": "Holds items under claim (hole, torn…); it is filled from the Claims screen."
+  },
+  "localiser": {
+    "placeholder": "Locate an item…",
+    "title": "Item location"
   }
 }

@@ -4,6 +4,7 @@ import { useAuth } from "../constants/AuthContext";
 import { STATS_INITIALES } from "../constants/tri";
 import { suggererBacs, trierDansBac, versBacTri } from "../services/bacTriService";
 
+import { toast } from "sonner";
 const API = import.meta.env.VITE_API_URL || "http://localhost:8082";
 
 export const TriContext = createContext();
@@ -30,7 +31,7 @@ export function TriProvider({ children }) {
       if (res.ok) {
         const ag = await res.json();
         setAgent(ag);
-        showAlert("Agent identifié", `✅ ${ag.nom} (${ag.matricule})`, "success");
+        toast.success("Agent identifié", { description: `✅ ${ag.nom} (${ag.matricule})` });
         return true;
       }
       showAlert("Agent introuvable", `❌ L'agent [${code}] n'existe pas.`, "error");
@@ -72,13 +73,13 @@ export function TriProvider({ children }) {
 
       const etatsValides = ["RECEPTION", "EN_TRI", "PROPRE", "A_TRIER"];
       if (!etatsValides.includes(linge.etat)) {
-        showAlert("État invalide", `⚠️ Linge [${code}] est en état [${linge.etat}].`, "warning");
+        toast.warning("État invalide", { description: `⚠️ Linge [${code}] est en état [${linge.etat}].` });
         return null;
       }
 
       setLingeScanne(linge);
       const lots = await fetchLotsSuggeres(code);
-      if (!lots.length) showAlert("Aucun bac", "Aucun bac de tri ouvert pour ce linge.", "info");
+      if (!lots.length) toast.info("Aucun bac", { description: "Aucun bac de tri ouvert pour ce linge." });
       return linge;
     } catch {
       showAlert("Erreur réseau", "", "error");
@@ -105,7 +106,7 @@ export function TriProvider({ children }) {
       setHistoriqueTri(prev => [entree, ...prev.slice(0, 49)]);
       setStatistiques(prev => ({ totalTrie: prev.totalTrie + 1, lotsUtilises: prev.lotsUtilises, poidsTotal: prev.poidsTotal + (lingeScanne.poidsKg || 0) }));
       setLingeScanne(null); setLotsSuggeres([]); setLotSelectionne(null);
-      showAlert("✅ Trié", `${codeOuTag} → bac ${lot.codeBac || codeBac}`, "success");
+      toast.success("✅ Trié", { description: `${codeOuTag} → bac ${lot.codeBac || codeBac}` });
       return true;
     } catch (err) {
       showAlert("Erreur affectation", err.message, "error");

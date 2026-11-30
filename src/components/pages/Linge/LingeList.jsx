@@ -562,6 +562,7 @@ export default function LingeList() {
         }}
         onSynchronised={() => loadPage(0)}
         onImportCubix={modeCubix ? () => setShowImportCubix(true) : undefined}
+        onInitialiser={() => navigate("/linges/initialisation")}
         onAssociateRfid={handleToolbarRfid}
         onDetail={() => selectedId && ouvrirDetail(selectedId)}
         onEdit={() => selectedId && ouvrirEdition(selectedLinge)}

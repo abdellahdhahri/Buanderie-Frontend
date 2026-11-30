@@ -6,7 +6,7 @@ import ScanInput from "../../utils/shared/ScanInput";
 import MuteButton from "../../utils/MuteButton";
 
 import { cat } from "./collecteUtils";
-import { useVoiceGuide } from "../../../hooks/useVoiceGuide";
+import { useVoiceGuide, useVoiceLang } from "../../../hooks/useVoiceGuide";
 import { getSetting, bipScan } from "../../../utils/appSettings";
 
 import {
@@ -17,6 +17,7 @@ import {
   ouvrirCollecteChambre,
   scannerLit,
   traiterLitAvecContenant,
+  traiterLingesChambre,
   marquerLingePropre,
   marquerLingeManquant,
   declarerLingeInfecte,
@@ -28,7 +29,7 @@ import {
 import { getAgent, isAgentConnected } from "../../../services/agentService";
 
 import "../Linge/WorkflowList.css";
-import { LitTile, LitDialog, estActionInfecte } from "./components/ChambreLits";
+import { LitTile, LitDialog, estActionInfecte, LIT_CHAMBRE, nomLit } from "./components/ChambreLits";
 import { useRattachementChambre, useCircuitInfecte } from "../../../hooks/useEstablishment";
 import { ScanStatus as ScanStatusRh } from "./shared/ScanStatus";
 import { Check, ChevronDown, RotateCcw, ScanLine, UserCheck } from "lucide-react";
@@ -37,6 +38,7 @@ import "./CollecteChambre.css";
 import CollageListService from "./collecteService/CollageListService";
 
 
+import { toast } from "sonner";
 const Icons = {
   Building: ({ size = 20, color = "currentColor", strokeWidth = 2 }) => (
     <svg width={size} height={size} viewBox="0 0 24 24" fill="none"
@@ -206,6 +208,16 @@ const Icons = {
   ),
 };
 
+
+// Retrouve un lit à partir d'un code scanné (code du lit, référence ou identifiant), sans tenir compte de la casse.
+const trouverLitParCode = (lits, code) => {
+  const c = String(code || "").trim().toUpperCase();
+  if (!c) return null;
+  // Les linges de la chambre (sans lit) ne se scannent pas : on ne les cherche pas ici.
+  return (lits || []).filter((l) => !l.estChambre).find((l) =>
+    [l.codeLit, l.code, l.reference, l.litId].some((v) => v != null && String(v).trim().toUpperCase() === c)
+  ) || null;
+};
 
 const calculerStatutLit = (linges) => {
   if (!linges.length || linges.some((lg) => !lg.statut)) return "";
@@ -482,9 +494,9 @@ function DialogueInfecte({ linge, onFermer, onScanner }) {
 function ColageListInner() {
   const circuitInfecte = useCircuitInfecte();
   const { t } = useTranslation();
-  const { showAlert, showConfirm } = useModal();
+  const { showAlert } = useModal();
 
-  const [voiceLang, setVoiceLang] = useState(() => getSetting("voice.lang"));
+  const [voiceLang, setVoiceLang] = useVoiceLang();
   const voice = useVoiceGuide(voiceLang);
   const voiceRef = useRef(voice);
 
@@ -645,12 +657,27 @@ function ColageListInner() {
           estInfecte: idsInfectes.has(String(l.id)),
         }));
 
+      // Linges posés sur la chambre elle-même (sans lit) : traités comme un lit,
+      // mais sans scan de lit (bloc « Linges de la chambre »).
+      const lc = res.lingesChambre;
+      const litChambre = lc?.nbLinges > 0
+        ? [{
+            litId: LIT_CHAMBRE, codeLit: res.codeChambre, estChambre: true,
+            estInfecte: false, statut: "",
+            actionSuivante: lc.actionSuivante || "SCANNER_BAC",
+            linges: (lc.linges || []).map((lg) => ({ ...lg, statut: lg.statut || "", bacInfecteId: null })),
+          }]
+        : [];
+
       setCollecte({
         id: res.collecteId,
         codeChambre: res.codeChambre,
-        lits: [...litsCollecte, ...litsVides].sort((a, b) =>
-          String(a.codeLit).localeCompare(String(b.codeLit), undefined, { numeric: true })
-        ),
+        lits: [
+          ...litChambre,
+          ...[...litsCollecte, ...litsVides].sort((a, b) =>
+            String(a.codeLit).localeCompare(String(b.codeLit), undefined, { numeric: true })
+          ),
+        ],
       });
       annulerSelection();
       setEtape("SCAN");
@@ -683,6 +710,23 @@ function ColageListInner() {
 
   const handleSelectionnerLit = useCallback(async (lit) => {
     if (!collecte || !lit) return;
+    // Linges de la chambre : pas d'appel scanner-lit, la sélection s'ouvre directement.
+    if (lit.estChambre) {
+      setLitConsulte(null);
+      setLitEnCours({
+        litId: lit.litId, codeLit: lit.codeLit, estChambre: true,
+        estInfecte: false, nbLinges: lit.linges.length,
+        actionSuivante: lit.actionSuivante || "SCANNER_BAC",
+      });
+      setSelection(lit.linges.filter((lg) => !lg.statut).map((lg) => lg.lingeId));
+      setScanStatus({
+        loading: false,
+        success: { message: "Linges de la chambre", detail: "Cochez les linges puis scannez le bac" },
+        error: null,
+      });
+      setTimeout(() => setScanStatus(null), 2500);
+      return;
+    }
     setLoading(true);
     setScanStatus({ loading: true, code: `Lit ${lit.codeLit}` });
     try {
@@ -762,22 +806,22 @@ function ColageListInner() {
   const handleTraiterContenant = useCallback(async (codeContenant) => {
     if (!collecte || !litEnCours) return;
     if (selection.length === 0) {
-      showAlert("Aucun linge coché", "Touchez au moins un linge avant de scanner le contenant.", "warning");
+      toast.warning("Aucun linge coché", { description: "Touchez au moins un linge avant de scanner le contenant." });
       voice.saySelectionVide();
       return;
     }
     setLoading(true);
     setScanStatus({ loading: true, code: codeContenant });
     try {
-      const res = await traiterLitAvecContenant(
-        collecte.id, litEnCours.litId, codeContenant, selection
-      );
+      const res = litEnCours.estChambre
+        ? await traiterLingesChambre(collecte.id, codeContenant, selection)
+        : await traiterLitAvecContenant(collecte.id, litEnCours.litId, codeContenant, selection);
       const estInfecte = res.typeContenant === "BAC_INFECTE";
       const statut = estInfecte ? "INFECTE" : "BLANC";
       const bacId = estInfecte ? res.bacInfecteId ?? res.bacId ?? null : null;
       majLit(litEnCours.litId, statut, res.codes || [], bacId);
 
-      const codeLit = litEnCours.codeLit;
+      const libelle = nomLit(litEnCours);
       const restants = lingesSelectionnables.length - (res.nbTraites || 0);
       annulerSelection();
 
@@ -786,8 +830,8 @@ function ColageListInner() {
         success: {
           message: estInfecte ? `Bac infecté ${codeContenant} associé` : `Bac blanc ${codeContenant} associé`,
           detail: restants > 0
-            ? `${res.nbTraites} linge(s) · Lit ${codeLit} · ${restants} restant(s) à déclarer`
-            : `${res.nbTraites} linge(s) · Lit ${codeLit}`,
+            ? `${res.nbTraites} linge(s) · ${libelle} · ${restants} restant(s) à déclarer`
+            : `${res.nbTraites} linge(s) · ${libelle}`,
         },
         error: null,
       });
@@ -814,7 +858,7 @@ function ColageListInner() {
       await marquerLingePropre(collecteRef.current?.id, linge.codeBarre);
       majLinge(linge.lingeId, "PROPRE");
       retirerDeSelection(linge.lingeId);
-      showAlert("Propre", linge.codeBarre, "info");
+      toast.info("Propre", { description: linge.codeBarre });
       voice.sayLingePropre();
     } catch (e) {
       showAlert("Erreur", e.message, "error");
@@ -831,7 +875,7 @@ function ColageListInner() {
       await marquerLingeManquant(collecteRef.current?.id, linge.lingeId);
       majLinge(linge.lingeId, "MANQUANT");
       retirerDeSelection(linge.lingeId);
-      showAlert("Manquant", linge.codeBarre, "warning");
+      toast.warning("Manquant", { description: linge.codeBarre });
       voice.sayLingeManquant();
     } catch (e) {
       showAlert("Erreur", e.message, "error");
@@ -889,26 +933,16 @@ function ColageListInner() {
     const nonTr = collecte?.lits?.filter((l) => !l.statut && l.linges.length > 0) || [];
     if (nonTr.length > 0) {
       voice.sayClotureRestants(nonTr.length);
-      const ok = await showConfirm(
-        "Lits non traités",
-        `${nonTr.length} lit(s) avec des linges sans statut. Clôturer quand même ?`,
-        "question"
-      );
-      if (!ok) return;
     }
     setLoading(true);
     try {
       const res = await cloturerCollecte(collecte.id);
       if (res.annulee) {
-        showAlert("Collecte annulée", res.message || "Aucun linge collecté.", "info");
+        toast.info("Collecte annulée", { description: res.message || "Aucun linge collecté." });
         setCollecte(null); annulerSelection(); setEtape("CHAMBRE");
         return;
       }
-      showAlert(
-        "Collecte clôturée",
-        `${collecte.codeChambre} — ${res.nbBlancs || 0}B ${res.nbInfectes || 0}I ${res.nbPropres || 0}P`,
-        "success"
-      );
+      toast.success("Collecte clôturée", { description: `${collecte.codeChambre} — ${res.nbBlancs || 0}B ${res.nbInfectes || 0}I ${res.nbPropres || 0}P` });
       voice.sayClotureOk(
         collecte.codeChambre,
         res.nbBlancs || 0, res.nbInfectes || 0,
@@ -928,18 +962,22 @@ function ColageListInner() {
     } finally {
       setLoading(false);
     }
-  }, [collecte, showAlert, showConfirm, voice, annulerSelection]);
+  }, [collecte, showAlert, voice, annulerSelection]);
 
   const handleScan = useCallback(async (code) => {
     if (!code) return;
     if (lingeInfecteEnCours) { await handleDeclarerInfecte(code); return; }
     if (etape === "CHAMBRE") { await handleChambre(code); return; }
     if (etape === "SCAN") {
+      // Un lit scanné est sélectionné (ou consulté), comme un clic sur sa tuile.
+      const lit = trouverLitParCode(collecteRef.current?.lits, code);
+      if (lit) {
+        if (litEnCours?.litId === lit.litId) return;
+        if (litEnCours) annulerSelection();
+        handleClickLit(lit);
+        return;
+      }
       if (litEnCours) { await handleTraiterContenant(code); return; }
-      const lit = collecteRef.current?.lits?.find(
-        (l) => l.codeLit === code || String(l.litId) === code
-      );
-      if (lit && !lit.statut && lit.linges.length > 0) { await handleSelectionnerLit(lit); return; }
       try {
         const ag = await fetchAgentByCode(code);
         if (ag && collecte) { await handleCloturer(); return; }
@@ -950,10 +988,13 @@ function ColageListInner() {
   }, [
     lingeInfecteEnCours, etape, litEnCours, collecte,
     handleDeclarerInfecte, handleChambre, handleTraiterContenant,
-    handleSelectionnerLit, handleCloturer, showAlert, voice,
+    handleSelectionnerLit, handleClickLit, annulerSelection, handleCloturer, showAlert, voice,
   ]);
 
-  const totalLits = collecte?.lits?.length || 0;
+  // Les linges de la chambre (pseudo-lit) comptent dans la progression, pas dans le nombre de lits.
+  const litChambre = collecte?.lits?.find((l) => l.estChambre) || null;
+  const vraisLits = collecte?.lits?.filter((l) => !l.estChambre) || [];
+  const totalLits = vraisLits.length;
   // Les lits sans linge n'ont rien à collecter : exclus de la progression
   const litsAvecLinge = collecte?.lits?.filter((l) => l.linges.length > 0).length || 0;
   const traites = collecte?.lits?.filter((l) => l.statut).length || 0;
@@ -1032,10 +1073,10 @@ function ColageListInner() {
   const etapeActive = etapeFaite.findIndex((f) => !f);
   const etapes = ["Identification de l'agent", "Scan de la chambre", "Collecte des lits", "Clôture"];
   const litsParFiltre = {
-    tous: collecte?.lits || [],
-    afaire: (collecte?.lits || []).filter((l) => l.linges.length > 0 && !l.statut),
-    traites: (collecte?.lits || []).filter((l) => l.statut),
-    vides: (collecte?.lits || []).filter((l) => l.linges.length === 0),
+    tous: vraisLits,
+    afaire: vraisLits.filter((l) => l.linges.length > 0 && !l.statut),
+    traites: vraisLits.filter((l) => l.statut),
+    vides: vraisLits.filter((l) => l.linges.length === 0),
   };
   const groupesLits = [
     { key: "afaire", titre: "À collecter", lits: litsParFiltre.afaire, repliable: false },
@@ -1125,7 +1166,7 @@ function ColageListInner() {
               <header className="rc-scan__bar">
                 <span className="rc-scan__title"><ScanLine size={17} /> Collecte chambre</span>
                 {litEnCours && (
-                  <span className="rc-mode"><i /> Lit {litEnCours.codeLit} · {selection.length} coché(s)</span>
+                  <span className="rc-mode"><i /> {nomLit(litEnCours)} · {selection.length} coché(s)</span>
                 )}
               </header>
               <div className="rc-scan__body">
@@ -1165,6 +1206,21 @@ function ColageListInner() {
                 </div>
                 <div className="rc-card__body">
                   <div className="lit-groups">
+                    {litChambre && (
+                      <section className="lit-group is-chambre">
+                        <div className="lit-group__head">
+                          <span className="lit-group__title">Linges de la chambre</span>
+                          <span className="lit-group__count">{litChambre.linges.length}</span>
+                        </div>
+                        <div className="lit-list">
+                          <LitTile
+                            lit={litChambre}
+                            active={litOuvertId === litChambre.litId}
+                            onClick={handleClickLit}
+                          />
+                        </div>
+                      </section>
+                    )}
                     {groupesLits.map((g) => {
                       const ouvert = !g.repliable || groupesOuverts[g.key];
                       if (g.key !== "afaire" && g.lits.length === 0) return null;
@@ -1183,7 +1239,7 @@ function ColageListInner() {
                             {g.repliable && <ChevronDown size={16} className="lit-group__chev" />}
                           </button>
                           {ouvert && (g.lits.length === 0 ? (
-                            <div className="lit-group__empty"><Check size={16} strokeWidth={3} /> Tous les lits sont traités</div>
+                            <div className="lit-group__empty"><Check size={16} strokeWidth={3} /> {totalLits === 0 ? "Aucun lit à collecter" : "Tous les lits sont traités"}</div>
                           ) : (
                             <div className="lit-list">
                               {g.lits.map((lit) => (
